@@ -8,15 +8,15 @@ PQC Agility is a library that encrypts and signs application data with algorithm
 
 | Package | Status |
 | :--- | :--- |
-| [Rust](./rust/) | `0.1.0-beta.1`, on [crates.io](https://crates.io/crates/pqc-agility-core) |
+| [Rust](./rust/) | `0.1.0-beta.2`, on [crates.io](https://crates.io/crates/pqc-agility-core) |
 | [Python](./python/) | `0.1.0b1`, built from source. Release on PyPI planned |
-| PHP | Next |
+| [PHP](./php/) | `0.1.0-beta.2`, on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility) |
 | Node.js, Java, Go, .NET | Planned |
 
 ## Start here
 
 1. [Concepts](./concepts/): the ideas you need before the code
-2. [Python](./python/) or [Rust](./rust/)
+2. [PHP](./php/), [Python](./python/) or [Rust](./rust/)
 3. [Configuration](./configuration/)
 4. [Local environment](./local-environment/): PostgreSQL and OpenBao on your computer
 

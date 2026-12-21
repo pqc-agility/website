@@ -91,6 +91,6 @@ Sort by two questions: **how long must this data stay secret**, and **can its tr
 
 A scan shows the cryptography on the day you ran it. PQC Agility already records which algorithm and key version protects each stored value, and which cryptographic modules each service uses. That record changes as your keys change.
 
-**The library can export this record as a CycloneDX 1.6 CBOM.** The export is in the source code now and will be part of the next beta release; version 0.1.0-beta.1 does not have it. It contains no keys and no secret locations, and names tenants or servers only if you ask for them.
+**The library can export this record as a CycloneDX 1.6 CBOM.** The Rust and PHP packages have it since version `0.1.0-beta.2`. For Python, it is in the source code. It contains no keys and no secret locations, and names tenants or servers only if you ask for them.
 
 It covers only what goes through the library, so you still need scans for everything else.

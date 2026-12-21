@@ -33,6 +33,7 @@ export default defineConfig({
           items: [
             { slug: "docs" },
             { slug: "docs/concepts" },
+            { slug: "docs/php" },
             { slug: "docs/python" },
             { slug: "docs/rust" },
             { slug: "docs/configuration" },
