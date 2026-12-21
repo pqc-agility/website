@@ -22,13 +22,13 @@ This table follows each project's own documentation in December 2026. These tool
 | Your code | Tools to consider |
 | :--- | :--- |
 | Java | [CBOMkit](https://github.com/cbomkit/cbomkit), [Cryptarium](https://cryptarium.dev/), [qScan](https://quantakrypto.com/tools/qscan), [xgrep](https://mondoo.com/xgrep/cbom) |
-| Kotlin, Scala | qScan, xgrep |
-| C#, .NET | CBOMkit, [cdxgen](https://cdxgen.github.io/cdxgen/), qScan, xgrep |
-| Python | CBOMkit, Cryptarium, qScan, xgrep |
-| JavaScript, TypeScript | cdxgen, Cryptarium, qScan, xgrep |
-| Go | cdxgen, Cryptarium, qScan, xgrep, CBOMkit (needs a special build) |
-| C, C++ | Cryptarium, qScan, CBOMkit (needs a special build, partial) |
-| PHP, Ruby, Rust, Swift, Dart, Elixir | qScan, xgrep |
+| Kotlin, Scala | [qScan](https://quantakrypto.com/tools/qscan), [xgrep](https://mondoo.com/xgrep/cbom) |
+| C#, .NET | [CBOMkit](https://github.com/cbomkit/cbomkit), [cdxgen](https://cdxgen.github.io/cdxgen/), [qScan](https://quantakrypto.com/tools/qscan), [xgrep](https://mondoo.com/xgrep/cbom) |
+| Python | [CBOMkit](https://github.com/cbomkit/cbomkit), [Cryptarium](https://cryptarium.dev/), [qScan](https://quantakrypto.com/tools/qscan), [xgrep](https://mondoo.com/xgrep/cbom) |
+| JavaScript, TypeScript | [cdxgen](https://cdxgen.github.io/cdxgen/), [Cryptarium](https://cryptarium.dev/), [qScan](https://quantakrypto.com/tools/qscan), [xgrep](https://mondoo.com/xgrep/cbom) |
+| Go | [cdxgen](https://cdxgen.github.io/cdxgen/), [Cryptarium](https://cryptarium.dev/), [qScan](https://quantakrypto.com/tools/qscan), [xgrep](https://mondoo.com/xgrep/cbom), [CBOMkit](https://github.com/cbomkit/cbomkit) (needs a special build) |
+| C, C++ | [Cryptarium](https://cryptarium.dev/), [qScan](https://quantakrypto.com/tools/qscan), [CBOMkit](https://github.com/cbomkit/cbomkit) (needs a special build, partial) |
+| PHP, Ruby, Rust, Swift, Dart, Elixir | [qScan](https://quantakrypto.com/tools/qscan), [xgrep](https://mondoo.com/xgrep/cbom) |
 
 **Who makes them:** CBOMkit comes from the Post-Quantum Cryptography Alliance at the Linux Foundation, and began at IBM. cdxgen began in the OWASP CycloneDX community. Both are established. Cryptarium and qScan are young open-source projects. xgrep is a product of the company Mondoo, so check its licence terms.
 
@@ -80,4 +80,6 @@ Sort by two questions: **how long must this data stay secret**, and **can its tr
 
 A scan shows the cryptography on the day you ran it. PQC Agility already records which algorithm and key version protects each stored value, and which cryptographic modules each service uses. That record changes as your keys change.
 
-**Exporting it as a CycloneDX CBOM is designed but not built yet.** Until then the information is in the library's own database tables. It covers only what goes through the library, so you still need scans for everything else.
+**The library can export this record as a CycloneDX 1.6 CBOM.** The export is in the source code now and will be part of the next beta release; version 0.1.0-beta.1 does not have it. It contains no keys and no secret locations, and names tenants or servers only if you ask for them.
+
+It covers only what goes through the library, so you still need scans for everything else.
