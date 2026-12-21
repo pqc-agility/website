@@ -21,9 +21,9 @@ This table follows each project's own documentation in December 2026. These tool
 
 | Your code | Tools to consider |
 | :--- | :--- |
-| Java | [CBOMkit](https://github.com/cbomkit/cbomkit), [Cryptarium](https://github.com/sgoveia/cryptarium), [qScan](https://github.com/quantakrypto/pqc-tools), [xgrep](https://mondoo.com/xgrep/cbom) |
+| Java | [CBOMkit](https://github.com/cbomkit/cbomkit), [Cryptarium](https://cryptarium.dev/), [qScan](https://quantakrypto.com/tools/qscan), [xgrep](https://mondoo.com/xgrep/cbom) |
 | Kotlin, Scala | qScan, xgrep |
-| C#, .NET | CBOMkit, [cdxgen](https://github.com/cdxgen/cdxgen), qScan, xgrep |
+| C#, .NET | CBOMkit, [cdxgen](https://cdxgen.github.io/cdxgen/), qScan, xgrep |
 | Python | CBOMkit, Cryptarium, qScan, xgrep |
 | JavaScript, TypeScript | cdxgen, Cryptarium, qScan, xgrep |
 | Go | cdxgen, Cryptarium, qScan, xgrep, CBOMkit (needs a special build) |
@@ -31,6 +31,8 @@ This table follows each project's own documentation in December 2026. These tool
 | PHP, Ruby, Rust, Swift, Dart, Elixir | qScan, xgrep |
 
 **Who makes them:** CBOMkit comes from the Post-Quantum Cryptography Alliance at the Linux Foundation, and began at IBM. cdxgen began in the OWASP CycloneDX community. Both are established. Cryptarium and qScan are young open-source projects. xgrep is a product of the company Mondoo, so check its licence terms.
+
+**Commercial platforms** add dashboards, scheduled scans and support. Two examples are [Cryptagion](https://www.cryptagion.io/), which reads Python, JavaScript, Java, Go, C/C++ and C# and publishes its prices, and [Qelens](https://qelens.com/), which did not list its supported languages when we checked. We have no relationship with any vendor or project on this page.
 
 ## Beyond source code
 
@@ -44,22 +46,21 @@ This table follows each project's own documentation in December 2026. These tool
 
 Scan only systems you are allowed to test. To combine several CycloneDX files into one, use `cyclonedx merge` from the [CycloneDX CLI](https://github.com/CycloneDX/cyclonedx-cli).
 
-## Do not trust an empty report
+## Test the scanner before you trust it
 
-An empty report can mean "nothing found" or "nothing understood". We saw this on 21 December 2026 with cdxgen 13.9.0 on Windows and a small JavaScript file that uses RSA, MD5, AES-256-GCM and HMAC-SHA-256:
+An empty report can mean "nothing found" or "nothing understood". So put a file with known cryptography in the project first, and check that the report lists it. Read the warnings too, and use two tools for important systems. Scanners also miss algorithms that are chosen by configuration while the program runs.
 
-* The short command, `cbom`, finished without an error and listed **no** cryptography.
-* The full command below found the RSA, MD5, AES-256-GCM and SHA-256 use, with line numbers.
+:::note[Using cdxgen with npm on Windows]
+Use the full command, not the short `cbom` command. In version 13.9.0, npm on Windows starts `cbom` as plain `cdxgen`, so the cryptography options are not switched on and the report has no cryptography in it.
 
 ```bash
 cdxgen --include-crypto --evidence --deep --spec-version 1.7 -o cbom.json ./my-app
 ```
 
-The full command also found a test certificate and its RSA-2048 key, but it missed the RSA key generation in a small Python file.
+With the full command, cdxgen found RSA, MD5, AES-256-GCM and SHA-256 in our JavaScript test file, with line numbers, and the RSA-2048 key of a test certificate.
+:::
 
-So **test the scanner first**: put a file with known cryptography in the project, and check that the report lists it. Use two tools for important systems. Scanners also miss algorithms that are chosen by configuration while the program runs.
-
-We have not tested the other tools on this page.
+We ran cdxgen on 21 December 2026. We have not tested the other tools on this page.
 
 ## What to record
 
