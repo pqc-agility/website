@@ -31,7 +31,7 @@ PQC Agility is a personal open-source project by **Raghu Veer Dendukuri**, maint
 
 It is built by a person with AI:
 
-* **Raghu Veer** started the project with the first blueprint and its database tables. He sets the requirements, reviews the work and decides what is published, and is responsible for it.
+* **Raghu Veer** started the project with the first blueprint and its database tables, which he designed from earlier work experience. He sets the requirements, reviews the work and decides what is published, and is responsible for it.
 * **Gemini models** were useful in developing that blueprint.
 * **Claude models**, mostly through Claude Code, developed it further with him and wrote most of the code, tests and documentation.
 
