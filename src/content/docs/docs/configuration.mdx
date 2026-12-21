@@ -73,18 +73,35 @@ Keep the result below the limit of the database (`max_connections`), with room f
   **Update to `0.1.0-beta.4` or later.** Our stress tests showed that earlier versions can wait much longer when the database is slow or stops answering.
 * **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data.
 
-### PgBouncer
+### PgBouncer and ProxySQL
 
-A pooler such as PgBouncer lets many processes share a few database connections. That helps most with PHP-FPM, and when processes × pools would exceed the limit of the database.
+A pooler lets many processes share a few database connections. That helps most with PHP-FPM, and when processes × pools would exceed the limit of the database. Point `PQCA_DB_HOST` and `PQCA_DB_PORT` at the pooler.
 
-We tested a development version of `0.1.0-beta.4` with PgBouncer 1.24.1 in transaction mode: 24 clients at once used 3 connections to PostgreSQL 19, and all 1,440 requests were correct. Point `PQCA_DB_HOST` and `PQCA_DB_PORT` at PgBouncer, and set the time limit for queries on the database user, because clients share sessions there:
+We tested both on 21 December 2026, with TLS on both sides and 64 clients at once. Each pooler used only 3 connections to the database, and every opened value was correct:
 
-```sql
-ALTER ROLE your_runtime_user SET statement_timeout = '5s';
-```
+| Pooler | Database | Setup |
+| :--- | :--- | :--- |
+| PgBouncer 1.24.1, transaction mode | PostgreSQL 19 | Works with `0.1.0-beta.4` |
+| ProxySQL 3.0.13 | MySQL 8.4 | `0.1.0-beta.4` needs the setting below. Later versions work without it |
 
-That test ran without TLS. In production, the library requires TLS, so configure it in PgBouncer for clients (`client_tls_sslmode`) and for its connection to PostgreSQL (`server_tls_sslmode`).
+* **Use TLS on both sides.** In production, the library requires it for its own connection. For PgBouncer, set `client_tls_sslmode = require` and `server_tls_sslmode = verify-full`. For ProxySQL, set `have_ssl=true` and, for each server, `use_ssl=1`.
+* **PgBouncer:** set the time limit for queries on the database user, because clients share sessions there:
 
-ProxySQL is not tested yet.
+  ```sql
+  ALTER ROLE your_runtime_user SET statement_timeout = '5s';
+  ```
+
+* **ProxySQL with `0.1.0-beta.4`:** without this setting, each client keeps a database connection for itself. Run it in the ProxySQL admin interface:
+
+  ```sql
+  SET mysql-keep_multiplexing_variables='tx_isolation,transaction_isolation,version,max_allowed_packet';
+  LOAD MYSQL VARIABLES TO RUNTIME;
+  SAVE MYSQL VARIABLES TO DISK;
+  ```
+
+* **Do not make the pooler's pool too small.** With 64 clients and 3 connections, some calls through ProxySQL took 2 seconds or longer.
+* **Retry once after an error.** When the database restarts behind a pooler, a call can fail, because the library sees only the pooler.
+
+We have not tested ProxySQL with MariaDB.
 
 The [schema](../../schemas/deployment-config-v1.schema.json) lists every option.
