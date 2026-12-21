@@ -36,5 +36,34 @@ With `"env_prefix": "PQCA_DB"`, the PostgreSQL connection reads:
 | `PQCA_DB_USER`, `PQCA_DB_PASSWORD` | Not needed with short-lived users from Vault or OpenBao |
 | `PQCA_DB_CA_FILE` | The certificate authority to trust |
 | `PQCA_DB_REQUIRE_TLS` | On by default. Production refuses `false` |
+| `PQCA_DB_POOL_MAX` | Most connections one open `Engine` may use. Default 10 |
+| `PQCA_DB_TIMEOUT_MS` | Longest wait for the database, in milliseconds. Default 5000 |
+
+MySQL and MariaDB read the same variables.
+
+## Connections and pooling
+
+The library has its own database settings, so its tables can be on another server than your application's data. Every open `Engine` or `Provisioning` has its own pool: connections open when they are needed, stay open, and are used again.
+
+**Pools are not shared between processes.** Plan for the most connections the database could see:
+
+> servers × processes per server × `PQCA_DB_POOL_MAX`
+
+| Your application | What to set |
+| :--- | :--- |
+| Many small processes, such as PHP or Python workers that handle one request at a time | `1` or `2`. In our tests, each PHP worker used one connection |
+| One process with many threads | About the number of threads that use the library at the same moment |
+
+Keep the result below the limit of the database (`max_connections`), with room for administration and for a second set of servers during a deployment.
+
+### When the database is on another server
+
+* **Keep the `Engine` open.** Connecting takes several round trips, and TLS adds more. Open one `Engine` when the process starts, not one per request. PHP-FPM cannot do that: there, every request connects again.
+* **Let the cache work.** Keys stay in memory for `cache.key_ttl_seconds`, 300 by default. A longer time means fewer trips to the database, but another process can also keep using a revoked key for that long.
+* **Count the round trips.** With the keys in memory, we measured 4 round trips to PostgreSQL to protect a field and 2 to open one, because the policy and the current key version are read each time. With 5 ms of network delay, that is about 20 ms and 10 ms. Keep the database in the same region as the application.
+* **Choose the timeout for the network.** It limits connecting and waiting for a free connection, and for MySQL and MariaDB also each read and write. For PostgreSQL, a limit for each query is in the source code and will be part of the next beta release.
+* **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data.
+
+PgBouncer and ProxySQL are not tested yet.
 
 The [schema](../../schemas/deployment-config-v1.schema.json) lists every option.

@@ -4,15 +4,13 @@ description: Install PQC Agility for PHP with Composer and run a first example.
 ---
 
 :::note
-Version `0.1.0-beta.2` is on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility). It is a beta: good for evaluation and prototypes, not for production data yet.
+Version `0.1.0-beta.3` is on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility). It is a beta: good for evaluation and prototypes, not for production data yet.
 :::
 
 ## What you need
 
 * PHP 8.3 to 8.6, 64-bit, with the `ffi`, `json`, `zlib` and `openssl` extensions
-* Linux with glibc 2.28 or later (x86-64 or ARM64), macOS, or Windows (x86-64)
-
-Alpine Linux is not supported yet. Use a Debian-based PHP image.
+* Linux (x86-64 or ARM64) with glibc 2.28 or later, or Alpine Linux; macOS; or Windows (x86-64)
 
 ## Install
 
@@ -78,7 +76,21 @@ We measured this on 21 December 2026 on GitHub's test machines, with an unoptimi
 
 [This test](https://github.com/pqc-agility/pqc-agility-php/blob/main/tests/web/fpm.sh) runs on PHP 8.3 to 8.6 with every code change. It also checks that parallel requests succeed, that the workers' memory does not grow, and that the application itself cannot use FFI.
 
-Workerman, Swoole, FrankenPHP, RoadRunner and AMPHP are not tested yet.
+### Workerman, Swoole and FrankenPHP
+
+These servers keep PHP running between requests. Open one `Engine` or `Core` in each worker and use it for every request, so the database connection stays open too. Use version `0.1.0-beta.3` or later: earlier versions slowly use more memory in such workers, and return errors after a database restart.
+
+| Server | Where to open it | Good to know |
+| :--- | :--- | :--- |
+| Workerman | In `onWorkerStart` | Command-line PHP allows FFI, so no preloading is needed |
+| Swoole | `Core` in `workerStart`, `Engine` in task workers | An `Engine` waits for the database, which would stop the other coroutines of a normal worker |
+| FrankenPHP, worker mode | Before the request loop of the worker script | Preload the package, as above |
+
+An object opened before the server starts its workers is refused there with the reason `forked`.
+
+We test each of them with 2,000 requests, 16 at a time, and then with 1,200 requests that use PostgreSQL while it ends idle connections. [The test servers](https://github.com/pqc-agility/pqc-agility-php/tree/main/tests/servers) are short examples to start from.
+
+RoadRunner and AMPHP are not tested yet.
 
 ## Which class to use
 
