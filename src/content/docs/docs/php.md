@@ -63,6 +63,23 @@ opcache.preload_user=www-data
 
 PHP does not support preloading on Windows.
 
+### PHP-FPM with nginx
+
+nginx needs no special setting. Put the two lines above in the `php.ini` that PHP-FPM uses, and restart PHP-FPM after every update of the package, because preloaded files are read only at the start.
+
+Each request opens its own `Engine`, and with it a database connection. Create one `Engine` and use it for the whole request:
+
+| Step in a request | Median time |
+| :--- | :--- |
+| First protected field, including the TLS connection to PostgreSQL | 15 to 27 ms |
+| Opening a field after that | about 1 ms |
+
+We measured this on 21 December 2026 on GitHub's test machines, with an unoptimized build of the library and PostgreSQL on the same machine. Your numbers will differ, so measure your own.
+
+[This test](https://github.com/pqc-agility/pqc-agility-php/blob/main/tests/web/fpm.sh) runs on PHP 8.3 to 8.6 with every code change. It also checks that parallel requests succeed, that the workers' memory does not grow, and that the application itself cannot use FFI.
+
+Workerman, Swoole, FrankenPHP, RoadRunner and AMPHP are not tested yet.
+
 ## Which class to use
 
 | Class | Use it when |
