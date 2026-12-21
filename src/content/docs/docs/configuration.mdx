@@ -68,7 +68,9 @@ Keep the result below the limit of the database (`max_connections`), with room f
   | Open a field | 2 | 1 |
 
   With 5 ms of network delay, 2 round trips add about 10 ms. Keep the database in the same region as the application.
-* **Choose the timeout for the network.** It limits connecting and waiting for a free connection, and for MySQL and MariaDB also each read and write. For PostgreSQL, a limit for each query, also when the server stops answering, is in the source code and will be part of the next beta release.
+* **Choose the timeout for the network.** `PQCA_DB_TIMEOUT_MS` limits connecting, waiting for a free connection, and waiting for each answer. One call can make several queries, so it can take longer than the timeout.
+
+  Our stress tests showed that version `0.1.0-beta.3` can wait much longer when the database is slow or stops answering. This is corrected in the source code and will be part of the next beta.
 * **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data.
 
 ### PgBouncer
