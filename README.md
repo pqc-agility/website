@@ -20,3 +20,5 @@ npm run build    # build to dist/ and check internal links
 Links between pages are relative, so the site works at any address.
 
 Apache-2.0.
+
+Built by a person with AI: see [who is behind it](https://pqcagility.dev/about/#who-is-behind-it).
