@@ -60,7 +60,18 @@ cdxgen --include-crypto --evidence --deep --spec-version 1.7 -o cbom.json ./my-a
 With the full command, cdxgen found RSA, MD5, AES-256-GCM and SHA-256 in our JavaScript test file, with line numbers, and the RSA-2048 key of a test certificate.
 :::
 
-We ran cdxgen on 21 December 2026. We have not tested the other tools on this page.
+### What we saw in a small test
+
+On 21 December 2026 we ran four free tools on one tiny program per language. Each program uses an RSA key, a P-256 key, AES-256-GCM and MD5. This is not a ranking: your code will give different results.
+
+| Tool | Found | Good to know |
+| :--- | :--- | :--- |
+| CBOMkit 2.3.0 (GitHub Action) | Java 4 of 4, Python 3 of 4, Go 1 of 4 | Newer versions of the Action no longer scan Go |
+| cdxgen 13.9.0 | JavaScript 4 of 4, C# 3 of 4, Go 0 of 4 | Its deeper Go analysis is a separate step, which we did not run |
+| Cryptarium 0.3.0 | Python, Go and C 2 of 4, JavaScript 1 of 4, Java 0 of 4 | In Java it noticed the calls but did not name the algorithms |
+| qScan 0.12.0 | Both public keys in Java, C#, Python, JavaScript, Go, PHP, Ruby and Rust; RSA only in C | It looks for public-key cryptography, so we did not count AES and MD5 |
+
+None of them reported cryptography in a program that has none. You can read [the samples and the method](https://github.com/pqc-agility/cbom-tool-tests), or run the test yourself. We have not tested xgrep or the commercial platforms.
 
 ## What to record
 
