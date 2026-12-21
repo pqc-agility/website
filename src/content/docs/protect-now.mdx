@@ -15,6 +15,8 @@ TLS 1.3 with a classical key exchange can still be recorded now and decrypted la
 
 <ConfigPicker />
 
+**Using AWS, Azure, Google Cloud, a CDN or an API gateway?** Some have hybrid key exchange on by default, others need one setting. See [cloud load balancers, CDNs and API gateways](./cloud/).
+
 ## 2. Choose how strict to be
 
 | Mode | Who can connect | Exposed to harvest now, decrypt later | Use it for |
@@ -67,7 +69,7 @@ An up-to-date server cannot protect a client that offers only classical groups. 
 
 ## 4. Cover every hop
 
-Protection ends where TLS ends. If a load balancer or CDN ends TLS, the connection behind it needs the same settings. Go through each hop:
+Protection ends where TLS ends. If a load balancer or CDN ends TLS, the connection behind it needs the same settings. The [cloud page](./cloud/) shows both sides for each service. Go through each hop:
 
 1. Visitor to CDN or load balancer
 2. Load balancer to application
