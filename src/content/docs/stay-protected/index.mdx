@@ -26,7 +26,7 @@ Good for evaluation, prototypes and planning today. Not for production data yet:
 | A value changed in the database | Not covered | Not covered | Detected and refused |
 | The next change of algorithm | New configuration | New configuration | New policy and controlled key rotation |
 
-Every value is encrypted with AES-256 and then signed, or authenticated with a keyed hash. The signature is checked **before** anything is decrypted, so changed data is refused. [How this works](../docs/concepts/).
+Every value is encrypted with AES-256 and then signed, or authenticated with a keyed hash. That signature or keyed hash is checked **before** anything is decrypted, so changed data is refused. [How this works](../docs/concepts/).
 
 ## What it looks like in code
 

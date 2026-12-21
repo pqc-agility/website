@@ -57,7 +57,7 @@ export const software: Software[] = [
     id: "nodejs", name: "Node.js", needs: "A Node.js build with OpenSSL 3.5 or later (node -p process.versions.openssl).",
     file: "server.mjs", lang: "js",
     config: `import https from "node:https";\nimport { readFileSync } from "node:fs";\n\nhttps.createServer({\n  key: readFileSync("key.pem"),\n  cert: readFileSync("cert.pem"),\n  minVersion: "TLSv1.3",\n  ecdhCurve: "X25519MLKEM768:X25519:P-256",\n}, (req, res) => res.end("ok")).listen(443);`,
-    note: "If a proxy or load balancer ends TLS in front of Node.js, configure that instead, then the hop behind it.",
+    note: "If a proxy or load balancer terminates TLS in front of Node.js, configure that instead, then the hop behind it.",
     check: web, tested: "Tested on 21 December 2026 with Node.js 24.14.1 and OpenSSL 3.5.5: X25519MLKEM768 negotiated.",
   },
   {

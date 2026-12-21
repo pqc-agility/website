@@ -24,7 +24,7 @@ So the question is not only when quantum computers arrive. It is **how long your
 
 | Used for | Examples | Against a large quantum computer | What to do |
 | :--- | :--- | :--- | :--- |
-| Agreeing on keys | RSA, ECDH, X25519 | Broken, including for traffic recorded earlier | **Change first:** hybrid key exchange, `X25519MLKEM768` |
+| Agreeing on keys | RSA key exchange, elliptic-curve Diffie-Hellman (ECDH), including X25519 | Broken, including for traffic recorded earlier | **Change first:** hybrid key exchange, `X25519MLKEM768` |
 | Signatures and certificates | RSA, ECDSA, EdDSA (Ed25519, Ed448) | Broken from then on, not backwards | Change next: ML-DSA, SLH-DSA |
 | Encrypting data | AES-256 with authentication | Remains adequate | Keep it, protect its keys, and refuse data that was changed |
 

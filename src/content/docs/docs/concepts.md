@@ -14,7 +14,7 @@ description: Fields, blind indexes, key labels, policies and rotation, in plain 
 
 ## Encrypt, then sign, then verify before decrypting
 
-Every value is encrypted and then signed, or authenticated with a keyed hash. When it is read, the signature is checked **before** anything is decrypted. A value that was changed, or moved to another row or table, is refused.
+Every value is encrypted and then signed, or authenticated with a keyed hash. When it is read, that signature or keyed hash is checked **before** anything is decrypted. A value that was changed, or moved to another row or table, is refused.
 
 ## Key label and key version
 
@@ -43,7 +43,7 @@ They cannot read your data that way. These tables hold references to keys, and t
 | Access | What it allows |
 | :--- | :--- |
 | The application's database role | Reading policies and key references. It cannot change them |
-| The provisioning or policy role | Weakening the policy for new keys, or registering keys. Key changes made through the library are recorded in a linked audit log, so they can be found. They are **not prevented** |
+| The provisioning or policy role | Weakening the policy for new keys, or registering keys. Key changes made through the library are recorded in a hash-chained audit log, where each entry depends on the one before it, so they can be found. They are **not prevented** |
 | The database owner | Everything above, and removing records. Compare the audit log with a copy kept elsewhere |
 
 A replaced public key is refused if it does not match its registered fingerprint. The policy is checked when a key is created, not each time it is used.

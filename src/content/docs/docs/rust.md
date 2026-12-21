@@ -15,7 +15,7 @@ pqc-agility-core = "0.1.0-beta.1"
 pqc-agility-provider-aws-lc = "0.1.0-beta.1"
 ```
 
-API reference: [docs.rs/pqc-agility-core](https://docs.rs/pqc-agility-core/0.1.0-beta.1/). C libraries, checksums and signed proof of origin are on the [release page](https://github.com/pqc-agility/pqc-agility-rust/releases/tag/v0.1.0-beta.1).
+API reference: [docs.rs/pqc-agility-core](https://docs.rs/pqc-agility-core/0.1.0-beta.1/). C libraries, checksums and signed build provenance are on the [release page](https://github.com/pqc-agility/pqc-agility-rust/releases/tag/v0.1.0-beta.1).
 
 ## The crates
 
