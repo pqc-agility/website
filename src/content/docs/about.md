@@ -27,13 +27,13 @@ Tests run against published NIST vectors, and the code that parses untrusted dat
 
 ## Who is behind it
 
-PQC Agility is a personal open-source project by **Raghu Veer Dendukuri**. Post-quantum security is one of his areas of interest, and development started in December 2026 as a logical next step after he published [his article on the topic](https://www.raghuveer.page/extending-https-and-tde-application-managed-authenticated-encryption-and-cryptographic-agility-for-the-post-quantum-era/). The approach builds on past experience with architecture, modernization, and authenticated encryption to protect data at rest and in transit.
+PQC Agility is a personal open-source project by **Raghuveer Dendukuri**. Post-quantum security is one of his areas of interest, and development started in December 2026 as a logical next step after he published [his article on the topic](https://www.raghuveer.page/extending-https-and-tde-application-managed-authenticated-encryption-and-cryptographic-agility-for-the-post-quantum-era/). The approach builds on past experience with architecture, modernization, and authenticated encryption to protect data at rest and in transit.
 
 The outcome is a result of human + AI effort. Gemini models were useful during the initial research, and Claude Code with the Opus model is used to develop the code, tests and documentation.
 
 AI can be wrong, so every code change is tested automatically, and the algorithms are checked against published NIST test vectors. An independent security review is still to come.
 
-Anyone may use it, from startups to enterprises to non-profits. Questions are welcome on GitHub and are answered as time allows. There is no paid support or consulting.
+Anyone may use it, from startups to enterprises to non-profits. Questions are welcome on GitHub and are answered as time allows.
 
 ## Open source
 
