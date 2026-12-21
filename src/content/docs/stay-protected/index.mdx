@@ -26,6 +26,8 @@ Good for evaluation, prototypes and planning today. Not for production data yet:
 | A value changed in the database | Not covered | Not covered | Detected and refused |
 | The next change of algorithm | New configuration | New configuration | New policy and controlled key rotation |
 
+Every value is encrypted with AES-256 and then signed, or authenticated with a keyed hash. The signature is checked **before** anything is decrypted, so changed data is refused. [How this works](../docs/concepts/).
+
 ## What it looks like in code
 
 We run both programs before publishing them.
@@ -73,7 +75,21 @@ Not modernizing yet? Signatures and key details can go in a separate table, so e
 
 You can. The [formats are published](https://github.com/pqc-agility/spec), the code is open source, and the keys are in your own database and secrets store. Your application can read its data through the library and store it another way.
 
+## What every industry can use
+
+The technology is the same everywhere. What differs is the data, the rules and where to begin.
+
+| Need | What PQC Agility provides | What stays with you |
+| :--- | :--- | :--- |
+| Sensitive values unreadable where they are stored | Encrypted and signed fields and files, with search through keyed hashes | Choosing the fields, and who may use the application |
+| Messages between organizations | Signed and encrypted envelopes, with replay protection | Agreements with each partner |
+| Changing algorithms without rewriting systems | Policy profiles and controlled key rotation | Governance and timing |
+| Knowing which cryptography is in use | A record of the algorithms and key versions behind stored values | Inventory of everything outside the library |
+| Validated cryptography where it is expected | Deployments that require validated modules | Confirming the certificate covers your use |
+
 ## By industry
+
+Each page covers only what is different:
 
 * [Banking and payments](./banking/)
 * [Healthcare](./healthcare/)

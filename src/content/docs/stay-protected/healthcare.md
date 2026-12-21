@@ -11,9 +11,12 @@ Make TLS 1.3 with hybrid key exchange the default between clinics, laboratories,
 
 ## Then
 
+See [what every industry can use](../#what-every-industry-can-use) for the common part. In this industry, also consider:
+
 | Need | What PQC Agility provides | What stays with you |
 | :--- | :--- | :--- |
-| Encryption in storage and in transit (HIPAA Security Rule) | Encrypted and signed fields and files | Access policies, business associate agreements |
-| Validated cryptography where it is expected | Deployments that require validated modules | Confirming the certificate covers your use |
+| Encryption in storage and in transit (HIPAA Security Rule, US) | Encrypted and signed fields and files | The risk assessment, access policies, business associate agreements |
 | Erasing one person's data (GDPR) | A separate key per person, so destroying the key makes the data unreadable | Retention rules, lawful basis, handling requests |
 | Staff who administer databases but should not read records | They see encrypted values | Who may use the application |
+
+HIPAA lists encryption as [addressable](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312). That does not mean optional: you assess it, then either implement it or document why not and use an equivalent measure where reasonable. A stricter rule has been proposed and is not final.

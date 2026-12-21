@@ -11,11 +11,11 @@ Make TLS 1.3 with hybrid key exchange the default at customer-facing edges and o
 
 ## Then
 
+See [what every industry can use](../#what-every-industry-can-use) for the common part. In this industry, also consider:
+
 | Need | What PQC Agility provides | What stays with you |
 | :--- | :--- | :--- |
-| Card numbers unreadable where stored (PCI DSS v4.x) | Encrypted fields, with search through keyed hashes | Key custody with split knowledge, scoping, the assessment |
-| Changing algorithms without rewriting systems (recommended by RBI's Q-SAFE report) | Policy profiles and controlled key rotation | Governance, vendor disclosures |
-| Knowing which cryptography is in use | A record of the algorithms and key versions behind stored values | Inventory of everything outside the library |
-| Messages between organizations | Signed and encrypted envelopes, with replay protection | Agreements with each partner |
+| Card numbers unreadable where stored (PCI DSS v4.x) | Encrypted fields. Search uses keyed hashes, which PCI DSS requires when card numbers are [hashed](https://www.pcisecuritystandards.org/faqs/1492/) | Key custody with split knowledge, scoping, the assessment |
+| Readiness for RBI's Q-SAFE proposals (India), a committee report and not yet a rule | Policy profiles, key rotation, and a record of the algorithms behind stored values | Governance, vendor disclosures |
 
 Dates from RBI, MAS and others are in the [deadlines table](../../why-pqc/deadlines/). Several are proposals and not yet in force.

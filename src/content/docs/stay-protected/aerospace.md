@@ -5,6 +5,8 @@ description: Post-quantum planning for systems and designs that stay in service 
 
 **What needs long protection:** designs, test data, maintenance records and supplier exchanges. Aircraft and spacecraft stay in service for decades, so systems designed now may well meet quantum computers during their lifetime.
 
+These points are general engineering advice, not taken from an aerospace regulation. Check them against the rules for your programme.
+
 ## Do first
 
 Make TLS 1.3 with hybrid key exchange the default for design systems, supplier portals and ground systems. See [Protect Now](../../protect-now/).
@@ -15,10 +17,11 @@ Recorded traffic is the first concern in most industries. Here, signatures come 
 
 ## Then
 
+See [what every industry can use](../#what-every-industry-can-use) for the common part. In this industry, also consider:
+
 | Need | What PQC Agility provides | What stays with you |
 | :--- | :--- | :--- |
 | Design files shared with suppliers | Files encrypted and signed as a stream, checked before anything is released | Export control and access decisions |
 | Records that must be proven unchanged years later | Signatures that stay with the record | Retention, and re-signing before an algorithm ages out |
-| Exchanges between companies | Signed and encrypted envelopes | Agreements with each partner |
 
 PQC Agility is for ground and business applications. It is not certified for airborne software.

@@ -19,8 +19,10 @@ So the question is not only when quantum computers arrive. It is **how long your
 | Used for | Examples | Against a large quantum computer | What to do |
 | :--- | :--- | :--- | :--- |
 | Agreeing on keys | RSA, ECDH, X25519 | Broken, including for traffic recorded earlier | **Change first:** hybrid key exchange, `X25519MLKEM768` |
-| Signatures and certificates | RSA, ECDSA, Ed25519 | Broken from then on, not backwards | Change next: ML-DSA, SLH-DSA |
-| Encrypting data | AES-256 | Remains adequate | Keep AES-256, protect its keys |
+| Signatures and certificates | RSA, ECDSA, EdDSA (Ed25519, Ed448) | Broken from then on, not backwards | Change next: ML-DSA, SLH-DSA |
+| Encrypting data | AES-256 with authentication | Remains adequate | Keep it, protect its keys, and refuse data that was changed |
+
+Encryption alone hides data but does not show whether someone changed it. That is why it needs authentication: built in, as with AES-GCM in TLS 1.3, or as a separate signature or keyed hash, as [PQC Agility does](../docs/concepts/#encrypt-then-sign-then-verify-before-decrypting).
 
 Recording traffic does not let anyone forge a past login, so signatures are less urgent than key exchange. The exception is anything signed today that must still be trusted in many years, such as firmware and long-term records.
 

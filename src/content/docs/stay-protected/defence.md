@@ -7,11 +7,13 @@ Defence systems usually follow a national algorithm suite. **That suite decides,
 
 ## Know which rules apply
 
-| Authority | Position on algorithms |
+| Authority | Published position |
 | :--- | :--- |
-| NSA, CNSA 2.0 (US national security systems) | ML-KEM-1024 and ML-DSA-87. Hybrids are not required. Exclusive use by 2033 for most categories. [Source](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF) |
-| BSI (Germany) | Post-quantum key establishment only together with a classical method. [Source](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html) |
-| ANSSI (France) | Hybrid required in the first phases of the transition. [Source](https://messervices.cyber.gouv.fr/documents-guides/follow_up_position_paper_on_post_quantum_cryptography.pdf) |
+| NSA, CNSA 2.0 (US national security systems) | ML-KEM-1024 and ML-DSA-87. Hybrids are not required, and are not to be used on mission systems except where NSA recommends them. Exclusive use by 2033 for most categories, earlier for some. [Source](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF) |
+| BSI (Germany), TR-02102-1, version 2026-01 | Recommends post-quantum key agreement only in hybrid form, together with a classical method. [Source](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html) |
+| ANSSI (France), position paper of December 2023 | Strongly emphasizes hybrids in the short and medium term. Optional for hash-based signatures such as SLH-DSA. [Source](https://messervices.cyber.gouv.fr/documents-guides/follow_up_position_paper_on_post_quantum_cryptography.pdf) |
+
+Positions change. Read the current document before you decide.
 
 `X25519MLKEM768`, the default in [Protect Now](../../protect-now/), uses ML-KEM-768. **It does not meet CNSA 2.0**, which specifies ML-KEM-1024. It suits business systems and suppliers outside that scope.
 

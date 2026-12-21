@@ -21,9 +21,18 @@ TLS 1.3 with a classical key exchange can still be recorded now and decrypted la
 | :--- | :--- | :--- | :--- |
 | **Strict** | Only clients with hybrid key exchange | None of the connections | Service to service, databases, partners you have agreed it with |
 | **Default** | Any TLS 1.3 client, hybrid preferred | Only clients that do not offer the hybrid group | Public websites and APIs |
-| **Temporary fallback** | TLS 1.2 clients too | Every TLS 1.2 connection, always | Named old clients, until a date you have set |
+| **Exception** | TLS 1.2 clients too | Every TLS 1.2 connection, always | Named old clients, until a date you have set |
 
-TLS 1.2 has no post-quantum key exchange and will not get one ([RFC 9851](https://www.rfc-editor.org/rfc/rfc9851.html)). Allow it only for clients you can name, each with an owner and an end date. If data has to stay secret for years, do not send it over TLS 1.2.
+TLS 1.2 has no post-quantum key exchange and will not get one ([RFC 9851](https://www.rfc-editor.org/rfc/rfc9851.html)). If data has to stay secret for years, do not send it over TLS 1.2.
+
+### If you must allow TLS 1.2
+
+There is no official date on which TLS 1.2 stops working. **Nobody will set this date for you, so set your own.** Until then, every TLS 1.2 connection can be recorded today and decrypted later. Treat each one as an exception:
+
+* **Name it:** which client, why it cannot use TLS 1.3, and who owns the fix.
+* **Separate it:** give it its own address, so that everyone else stays on TLS 1.3. Use a separate IP address or port, because servers may not apply different TLS versions to names that share one.
+* **Review it every 90 days.** An exception that nobody renews ends.
+* **Remove it** when the [logs](#5-measure-what-is-left) show no more use.
 
 In nginx:
 
@@ -40,9 +49,9 @@ ssl_protocols TLSv1.3;
 ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
 ```
 </TabItem>
-<TabItem label="Temporary fallback">
+<TabItem label="Exception">
 ```nginx
-# Temporary: remove TLSv1.2 on the date agreed for the last old client.
+# Exception for <client>, owner <name>. Remove TLSv1.2 by <date>.
 ssl_protocols TLSv1.2 TLSv1.3;
 ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
 ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
@@ -79,7 +88,16 @@ access_log /var/log/nginx/tls.log tls;
 | :--- | :--- |
 | `TLSv1.3 X25519MLKEM768` | Protected |
 | `TLSv1.3 X25519` | Exposed: this client needs an update |
-| `TLSv1.2` | Exposed: move this client to TLS 1.3 by its end date |
+| `TLSv1.2` | Exposed: an exception that needs an owner and an end date |
+
+## Do you need a new certificate?
+
+No. Hybrid key exchange works with the certificate you have, from any certificate authority, so there is no reason to wait.
+
+Certificates prove who you are talking to. They do not protect recorded traffic, so they come later. As of December 2026:
+
+* **Public websites:** we found no public certificate authority that issues post-quantum certificates yet. Let's Encrypt [aims to offer them in early February 2027](https://letsencrypt.org/2026/12/03/crypto-algorithms), in a new form called Merkle Tree Certificates. Chrome [has chosen that form](https://googlechrome.github.io/chromerootprogram/cqrp/testing/) instead of traditional certificates with post-quantum keys.
+* **What to do now:** automate certificate renewal and keep the renewal software up to date. The change will then be a routine renewal.
 
 ## Before and after
 
