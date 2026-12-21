@@ -60,10 +60,29 @@ Keep the result below the limit of the database (`max_connections`), with room f
 
 * **Keep the `Engine` open.** Connecting takes several round trips, and TLS adds more. Open one `Engine` when the process starts, not one per request. PHP-FPM cannot do that: there, every request connects again.
 * **Let the cache work.** Keys stay in memory for `cache.key_ttl_seconds`, 300 by default. A longer time means fewer trips to the database, but another process can also keep using a revoked key for that long.
-* **Count the round trips.** With the keys in memory, we measured 4 round trips to PostgreSQL to protect a field and 2 to open one, because the policy and the current key version are read each time. With 5 ms of network delay, that is about 20 ms and 10 ms. Keep the database in the same region as the application.
+* **Count the round trips.** The policy and the current key version are read each time. With the keys in memory, we measured these round trips to PostgreSQL:
+
+  | Operation | Version `0.1.0-beta.3` | Next beta, already in the source code |
+  | :--- | :--- | :--- |
+  | Protect a field, or search | 4 | 2 |
+  | Open a field | 2 | 1 |
+
+  With 5 ms of network delay, 2 round trips add about 10 ms. Keep the database in the same region as the application.
 * **Choose the timeout for the network.** It limits connecting and waiting for a free connection, and for MySQL and MariaDB also each read and write. For PostgreSQL, a limit for each query is in the source code and will be part of the next beta release.
 * **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data.
 
-PgBouncer and ProxySQL are not tested yet.
+### PgBouncer
+
+A pooler such as PgBouncer lets many processes share a few database connections. That helps most with PHP-FPM, and when processes × pools would exceed the limit of the database.
+
+We tested the source code of the next beta with PgBouncer 1.24.1 in transaction mode: 24 clients at once used 3 connections to PostgreSQL 19, and all 1,440 requests were correct. Point `PQCA_DB_HOST` and `PQCA_DB_PORT` at PgBouncer, and set the time limit for queries on the database user, because clients share sessions there:
+
+```sql
+ALTER ROLE your_runtime_user SET statement_timeout = '5s';
+```
+
+That test ran without TLS. In production, the library requires TLS, so configure it in PgBouncer for clients (`client_tls_sslmode`) and for its connection to PostgreSQL (`server_tls_sslmode`).
+
+ProxySQL is not tested yet.
 
 The [schema](../../schemas/deployment-config-v1.schema.json) lists every option.
