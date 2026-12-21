@@ -32,6 +32,8 @@ This table follows each project's own documentation in December 2026. These tool
 
 **Who makes them:** CBOMkit comes from the Post-Quantum Cryptography Alliance at the Linux Foundation, and began at IBM. cdxgen began in the OWASP CycloneDX community. Both are established. Cryptarium and qScan are young open-source projects. xgrep is a product of the company Mondoo, so check its licence terms.
 
+**Already using SonarQube?** CBOMkit's scanner is also a plugin for it: [Sonar Cryptography](https://github.com/cbomkit/sonar-cryptography), also called CBOMkit-hyperion. Install it on your own SonarQube server and turn on its rules. Your normal scans of Java, Python and C# then also write a CBOM, and can report MD5 (Java and Python) and P-256 as issues. Check the SonarQube version it needs first. We have not tested the plugin ourselves.
+
 **Commercial platforms** add dashboards, scheduled scans and support. Two examples are [Cryptagion](https://www.cryptagion.io/), which reads Python, JavaScript, Java, Go, C/C++ and C# and publishes its prices, and [Qelens](https://qelens.com/), which did not list its supported languages when we checked. We have no relationship with any vendor or project on this page.
 
 ## Beyond source code
