@@ -1,0 +1,95 @@
+---
+title: Protect Now
+description: Make TLS 1.3 with hybrid post-quantum key exchange the default, and stop harvest now, decrypt later. Tested configurations for common servers.
+---
+import ConfigPicker from "../../components/ConfigPicker.astro";
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+One change stops recorded traffic from being decrypted later: **TLS 1.3 with the hybrid key exchange `X25519MLKEM768`, as the default everywhere.** It needs no new certificates and no change to your applications.
+
+:::caution[TLS 1.3 alone is not enough]
+TLS 1.3 with a classical key exchange can still be recorded now and decrypted later. The protection comes from the hybrid group, and both sides must offer it.
+:::
+
+## 1. Configure your server
+
+<ConfigPicker />
+
+## 2. Choose how strict to be
+
+| Mode | Who can connect | Exposed to harvest now, decrypt later | Use it for |
+| :--- | :--- | :--- | :--- |
+| **Strict** | Only clients with hybrid key exchange | None of the connections | Service to service, databases, partners you have agreed it with |
+| **Default** | Any TLS 1.3 client, hybrid preferred | Only clients that do not offer the hybrid group | Public websites and APIs |
+| **Temporary fallback** | TLS 1.2 clients too | Every TLS 1.2 connection, always | Named old clients, until a date you have set |
+
+TLS 1.2 has no post-quantum key exchange and will not get one ([RFC 9851](https://www.rfc-editor.org/rfc/rfc9851.html)). Allow it only for clients you can name, each with an owner and an end date. If data has to stay secret for years, do not send it over TLS 1.2.
+
+In nginx:
+
+<Tabs>
+<TabItem label="Strict">
+```nginx
+ssl_protocols TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768;
+```
+</TabItem>
+<TabItem label="Default">
+```nginx
+ssl_protocols TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
+```
+</TabItem>
+<TabItem label="Temporary fallback">
+```nginx
+# Temporary: remove TLSv1.2 on the date agreed for the last old client.
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
+```
+</TabItem>
+</Tabs>
+
+All three were tested with nginx: strict mode refuses a client that offers only X25519.
+
+## 3. Update the clients
+
+An up-to-date server cannot protect a client that offers only classical groups. Current versions of the major browsers offer `X25519MLKEM768`. Check the rest: mobile apps, SDKs, database drivers, monitoring agents, scheduled jobs and partner systems.
+
+## 4. Cover every hop
+
+Protection ends where TLS ends. If a load balancer or CDN ends TLS, the connection behind it needs the same settings. Go through each hop:
+
+1. Visitor to CDN or load balancer
+2. Load balancer to application
+3. Application to database, cache and message broker
+4. Service to service, and between data centres
+5. Connections to partners, backups and administration (SSH, VPN)
+
+## 5. Measure what is left
+
+Log the protocol and the key exchange group, then work through whatever is not hybrid. In nginx:
+
+```nginx
+log_format tls '$remote_addr $ssl_protocol $ssl_curve "$http_user_agent"';
+access_log /var/log/nginx/tls.log tls;
+```
+
+| In the log | Meaning |
+| :--- | :--- |
+| `TLSv1.3 X25519MLKEM768` | Protected |
+| `TLSv1.3 X25519` | Exposed: this client needs an update |
+| `TLSv1.2` | Exposed: move this client to TLS 1.3 by its end date |
+
+## Before and after
+
+| | Before | After |
+| :--- | :--- | :--- |
+| Default protocol | TLS 1.2 or 1.3 | TLS 1.3 |
+| Key exchange | X25519 or P-256 | `X25519MLKEM768` |
+| Traffic recorded today | Can be decrypted by a future quantum computer | Stays protected unless both ML-KEM and X25519 are broken |
+| Certificates | RSA or ECDSA | The same |
+
+## What this does not cover
+
+These measures protect data while it travels. They do nothing for data at its destination: a stolen database password, an administrator with access, a copied export or a log file. That is what [Stay Protected](../stay-protected/) adds.

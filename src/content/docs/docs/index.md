@@ -1,0 +1,30 @@
+---
+title: Documentation
+description: Guides for PQC Agility, its current status, and where the full specification lives.
+sidebar: { label: Overview }
+---
+
+PQC Agility is a library that encrypts and signs application data with algorithms chosen by policy. One specification defines the formats, and each language gets its own package.
+
+| Package | Status |
+| :--- | :--- |
+| [Rust](./rust/) | `0.1.0-beta.1`, built from source. Release on crates.io in preparation |
+| [Python](./python/) | `0.1.0b1`, built from source. Release on PyPI planned |
+| PHP | Next |
+| Node.js, Java, Go, .NET | Planned |
+
+## Start here
+
+1. [Concepts](./concepts/): the ideas you need before the code
+2. [Python](./python/) or [Rust](./rust/)
+3. [Configuration](./configuration/)
+4. [Local environment](./local-environment/): PostgreSQL and OpenBao on your computer
+
+## Reference
+
+* [Specification and blueprint](https://github.com/pqc-agility/spec)
+* [Configuration schema](../schemas/deployment-config-v1.schema.json)
+* [Message envelope schema](../schemas/wire-envelope-v1.schema.json)
+* [Policy data schema](../schemas/policy-data-pack-v1.schema.json)
+
+These guides are a first version. Where they differ from the specification, the specification is right.

@@ -1,0 +1,53 @@
+---
+import { Code } from "@astrojs/starlight/components";
+import { software } from "../data/software";
+---
+<config-picker>
+  <p class="pick" hidden>
+    <label for="software">Your software</label>
+    <select id="software">{software.map((s) => <option value={s.id}>{s.name}</option>)}</select>
+  </p>
+  {software.map((s) => (
+    <section data-software={s.id} aria-label={s.name}>
+      <h3 id={s.id}>{s.name}</h3>
+      <p><strong>Needs:</strong> {s.needs}</p>
+      <Code code={s.config} lang={s.lang} title={s.file} />
+      <p>{s.note}</p>
+      <Code code={s.check} lang="bash" title="Check" frame="terminal" />
+      <p class="tested">{s.tested}</p>
+    </section>
+  ))}
+</config-picker>
+<script>
+  // Without JavaScript every configuration is shown, one after another.
+  class ConfigPicker extends HTMLElement {
+    connectedCallback() {
+      const select = this.querySelector("select")!;
+      const sections = [...this.querySelectorAll<HTMLElement>("[data-software]")];
+      const show = (id: string) => {
+        select.value = id;
+        for (const s of sections) s.hidden = s.dataset.software !== id;
+      };
+      const fromHash = () => {
+        const id = location.hash.slice(1);
+        if (sections.some((s) => s.dataset.software === id)) show(id);
+      };
+      this.querySelector<HTMLElement>(".pick")!.hidden = false;
+      show(sections[0].dataset.software!);
+      fromHash();
+      addEventListener("hashchange", fromHash);
+      select.addEventListener("change", () => {
+        history.replaceState(null, "", `#${select.value}`);
+        show(select.value);
+      });
+    }
+  }
+  customElements.define("config-picker", ConfigPicker);
+</script>
+<style>
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.750rem; padding: 1rem; background: var(--sl-color-gray-6); border-radius: 0.400rem; }
+  .pick[hidden] { display: none; }
+  label { font-weight: 600; }
+  select { font: inherit; padding: 0.500rem 0.750rem; min-width: 14rem; color: var(--sl-color-white); background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-3); border-radius: 0.300rem; }
+  .tested { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+</style>

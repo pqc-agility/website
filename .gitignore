@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+src/data/deadlines.json
+public/schemas/
+__pycache__/

@@ -1,0 +1,30 @@
+---
+title: Protect today's data from tomorrow's quantum computers
+description: Stop harvest now, decrypt later with TLS 1.3 and hybrid key exchange, then keep application data protected over the long term with PQC Agility.
+template: splash
+hero:
+  tagline: Encrypted traffic recorded today can be decrypted once large quantum computers exist. Secure your connections first, then the data itself.
+  actions:
+    - { text: Protect Now, link: ./protect-now/, icon: right-arrow, variant: primary }
+    - { text: Stay Protected, link: ./stay-protected/, variant: secondary }
+---
+import Timeline from "../../components/Timeline.astro";
+
+## Two steps, in this order
+
+| | Protect Now | Stay Protected |
+| :--- | :--- | :--- |
+| **What you do** | Make TLS 1.3 with hybrid key exchange the default on every connection | Keep those measures, and add the PQC Agility library to your applications |
+| **What it stops** | Harvest now, decrypt later: recorded traffic stays unreadable | Exposure of the data itself, in databases, files, logs and messages to partners |
+| **What changes** | Server and client configuration | Application code, one field or channel at a time |
+| **Typical effort** | Days to weeks per environment | Weeks per service for the first fields |
+
+The second step does not replace the first. [Start with your server's configuration](./protect-now/).
+
+## Deadlines, set and proposed
+
+Regulators and governments have set or proposed dates for the move to post-quantum cryptography. Select one for its details and source.
+
+<Timeline />
+
+[All deadlines with sources](./why-pqc/deadlines/)

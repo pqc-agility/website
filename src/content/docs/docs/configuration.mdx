@@ -1,0 +1,40 @@
+---
+title: Configuration
+description: One configuration format for every language, with no secrets in it.
+---
+import { Code, Tabs, TabItem } from "@astrojs/starlight/components";
+import dev from "../../../../spec/interfaces/examples/deployment/development-postgresql.json?raw";
+import prod from "../../../../spec/interfaces/examples/deployment/production-vault-postgresql.json?raw";
+
+Every language package reads the same configuration. It holds **no secrets**: passwords and tokens come from environment variables. Unknown settings are refused, not ignored.
+
+<Tabs>
+<TabItem label="Development"><Code code={dev} lang="json" title="development-postgresql.json" /></TabItem>
+<TabItem label="Production"><Code code={prod} lang="json" title="production-vault-postgresql.json" /></TabItem>
+</Tabs>
+
+The production example shows the whole specification. Parts of it, such as `"io": "native"`, are not in the Python package yet; use `"io": "rust"` there. The library names any setting it does not support when it starts.
+
+## Settings
+
+| Setting | Meaning |
+| :--- | :--- |
+| `profile` | `development` or `production`. Production refuses the development key store and database connections without TLS |
+| `service_name` | The service whose field policies apply |
+| `crypto` | Which cryptographic libraries to use, and which algorithms must be available at startup |
+| `database` | Where keys and policies are recorded. `env_prefix` names the environment variables |
+| `secrets` | Where key material is stored, for example `vault_kv` for Vault or OpenBao |
+| `key_wrapping` | Where the keys that protect per-person keys are held |
+
+## Environment variables
+
+With `"env_prefix": "PQCA_DB"`, the PostgreSQL connection reads:
+
+| Variable | Meaning |
+| :--- | :--- |
+| `PQCA_DB_HOST`, `PQCA_DB_PORT`, `PQCA_DB_DATABASE` | Where to connect |
+| `PQCA_DB_USER`, `PQCA_DB_PASSWORD` | Not needed with short-lived users from Vault or OpenBao |
+| `PQCA_DB_CA_FILE` | The certificate authority to trust |
+| `PQCA_DB_REQUIRE_TLS` | On by default. Production refuses `false` |
+
+The [schema](../../schemas/deployment-config-v1.schema.json) lists every option.

@@ -1,0 +1,47 @@
+---
+title: Python
+description: Build PQC Agility for Python from source and run a first example.
+---
+import { Code } from "@astrojs/starlight/components";
+import sealFile from "../../../../examples/seal_file.py?raw";
+
+:::note
+The package is not on PyPI yet. For now, build it from source. You need Git, Python 3.12 or 3.14, Rust 1.89 or later and a C compiler.
+:::
+
+## Build
+
+```bash
+git clone --recurse-submodules https://github.com/pqc-agility/pqc-agility-python.git
+cd pqc-agility-python
+cargo build --locked --manifest-path rust/Cargo.toml -p pqc-agility-ffi
+python3 -m venv .venv
+.venv/bin/pip install --require-hashes -r requirements-test.txt
+```
+
+If pip reports a hash mismatch, your combination of Python version and system is not in the pinned list yet. Python 3.12 is covered on Linux, macOS and Windows, and 3.14 on Linux x86-64.
+
+Point Python at the package and the library. The file is `libpqc_agility.so` on Linux, `libpqc_agility.dylib` on macOS and `pqc_agility.dll` on Windows.
+
+```bash
+export PYTHONPATH="$PWD/src"
+export PQCA_LIBRARY="$PWD/rust/target/debug/libpqc_agility.so"
+```
+
+## First example
+
+This seals a file and needs no database. It uses `uuid.uuid7`, which needs Python 3.14.
+
+<Code code={sealFile} lang="python" title="seal_file.py" />
+
+## Which class to use
+
+| Class | Use it when |
+| :--- | :--- |
+| `Engine` | The library should read keys and policy from your database and secrets store |
+| `Provisioning` | You set up keys, policies and partners |
+| `Core` | Your application does its own input and output, and hands keys to the library |
+
+Calls block. In asyncio programs, use `asyncio.to_thread`. Failures raise `PqcaError` with a reason code and never include secrets.
+
+For a database field from setup to search, see [Stay Protected](../../stay-protected/). To try it, start the [local environment](../local-environment/).

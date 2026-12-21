@@ -1,0 +1,31 @@
+---
+import Default from "@astrojs/starlight/components/SiteTitle.astro";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const links = [["Why PQC", "why-pqc/"], ["Protect Now", "protect-now/"], ["Stay Protected", "stay-protected/"], ["Docs", "docs/"], ["About", "about/"]];
+const here = Astro.url.pathname;
+const current = (p: string) => (here.startsWith(base + p) ? "page" : undefined);
+---
+<div class="bar">
+  <Default><slot /></Default>
+  <nav class="wide" aria-label="Main">
+    {links.map(([label, path]) => <a href={base + path} aria-current={current(path)}>{label}</a>)}
+  </nav>
+  <details class="narrow">
+    <summary>Pages</summary>
+    <nav aria-label="Main, small screens">
+      {links.map(([label, path]) => <a href={base + path} aria-current={current(path)}>{label}</a>)}
+    </nav>
+  </details>
+</div>
+<style>
+  .bar { display: flex; align-items: center; gap: 1.250rem; min-width: 0; }
+  a { color: var(--sl-color-gray-2); text-decoration: none; white-space: nowrap; font-size: var(--sl-text-sm); }
+  a:hover, a[aria-current] { color: var(--sl-color-white); }
+  a[aria-current] { text-decoration: underline; text-decoration-color: var(--sl-color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.450em; }
+  .wide { display: none; gap: 1.100rem; }
+  .narrow { position: relative; font-size: var(--sl-text-sm); }
+  summary { cursor: pointer; padding: 0.500rem; color: var(--sl-color-gray-2); }
+  .narrow nav { position: absolute; inset-inline-start: 0; top: 100%; display: grid; min-width: 11rem; padding: 0.500rem; background: var(--sl-color-bg-nav); border: 1px solid var(--sl-color-gray-5); border-radius: 0.400rem; z-index: 20; }
+  .narrow a { padding: 0.600rem; font-size: var(--sl-text-base); }
+  @media (min-width: 72rem) { .wide { display: flex; } .narrow { display: none; } }
+</style>

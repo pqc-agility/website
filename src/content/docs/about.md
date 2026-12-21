@@ -1,0 +1,30 @@
+---
+title: About PQC Agility
+description: What the project is, what works today, and what does not yet.
+tableOfContents: false
+---
+
+PQC Agility is an open-source library and specification for protecting application data with post-quantum cryptography, and for changing algorithms later without rewriting applications.
+
+## What works today
+
+* Encrypted and signed database fields, files, log fields and messages
+* Search on encrypted fields, and erasure of one person's data
+* The NIST algorithms ML-KEM, ML-DSA and SLH-DSA, and hybrids with classical algorithms
+* PostgreSQL, MySQL and MariaDB; Vault, OpenBao and AWS for keys
+* Rust and Python
+
+Tests run against published NIST vectors, and the code that parses untrusted data is fuzzed.
+
+## What does not exist yet
+
+* An independent security review. We want one before version 1.0
+* Packages on crates.io and PyPI
+* Packages for PHP, Node.js, Java, Go and .NET
+* A stable format: details may change before 1.0
+
+**Do not protect production data with it yet.**
+
+## Open source
+
+The code, the specification and this website are on [GitHub](https://github.com/pqc-agility) under the Apache 2.0 licence. [Contact](../contact/) explains how to reach us.

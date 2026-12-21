@@ -1,0 +1,32 @@
+---
+// One row per year from the milestones of the policy pack: the years are the scale, so a full year reads as a full year.
+import data from "../data/deadlines.json";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const years = [...new Set(data.milestones.map((m) => m.date.slice(0, 4)))];
+---
+<ol class="years">
+  {years.map((year) => (
+    <li>
+      <strong>{year}</strong>
+      <span>
+        {data.milestones.filter((m) => m.date.startsWith(year)).map((m) => (
+          <a href={`${base}why-pqc/deadlines/#${m.key}`} class:list={{ proposed: m.proposed }}>
+            {m.jurisdiction}<small>{m.publication}</small>
+          </a>
+        ))}
+      </span>
+    </li>
+  ))}
+</ol>
+<p class="key">Dashed outline: proposed, not yet in force. Policy pack {data.version}, {data.published}.</p>
+<style>
+  .years { list-style: none; padding: 0; margin-block: 1.500rem 0; }
+  .years li { display: grid; grid-template-columns: 4rem 1fr; gap: 1rem; padding-block: 0.700rem; border-top: 1px solid var(--sl-color-gray-5); margin: 0; }
+  strong { font-variant-numeric: tabular-nums; font-size: var(--sl-text-xl); color: var(--due); line-height: 1.600; }
+  span { display: flex; flex-wrap: wrap; gap: 0.500rem; }
+  a { display: grid; padding: 0.350rem 0.700rem; border: 1px solid var(--sl-color-gray-4); border-radius: 0.300rem; text-decoration: none; color: var(--sl-color-white); font-size: var(--sl-text-sm); line-height: 1.350; }
+  a:hover { border-color: var(--sl-color-accent); }
+  a.proposed { border-style: dashed; }
+  small { color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+  .key { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+</style>
