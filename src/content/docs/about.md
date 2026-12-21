@@ -23,7 +23,13 @@ Tests run against published NIST vectors, and the code that parses untrusted dat
 * Packages for PHP, Node.js, Java, Go and .NET
 * A stable format: details may change before 1.0
 
-**Do not protect production data with it yet.**
+**Good for evaluation, prototypes and planning today. Not for production data yet.**
+
+## Who is behind it
+
+PQC Agility is a personal open-source project, maintained in free time. It grew out of years of designing architectures and reworking databases to last. Anyone may use it, from startups to enterprises to non-profits.
+
+Questions are welcome on GitHub and are answered as time allows. There is no paid support or consulting.
 
 ## Open source
 

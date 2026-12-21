@@ -12,14 +12,15 @@ import Timeline from "../../components/Timeline.astro";
 
 ## Two steps, in this order
 
-| | Protect Now | Stay Protected |
+| | Protect Now | Stay Protected = Protect Now + PQC Agility |
 | :--- | :--- | :--- |
-| **What you do** | Make TLS 1.3 with hybrid key exchange the default on every connection | Keep those measures, and add the PQC Agility library to your applications |
-| **What it stops** | Harvest now, decrypt later: recorded traffic stays unreadable | Exposure of the data itself, in databases, files, logs and messages to partners |
-| **What changes** | Server and client configuration | Application code, one field or channel at a time |
-| **Typical effort** | Days to weeks per environment | Weeks per service for the first fields |
+| **What you do** | Make TLS 1.3 with hybrid key exchange the default on every connection | Keep that in place, and add the PQC Agility library to your applications |
+| **What it stops** | Harvest now, decrypt later: traffic recorded from these connections stays unreadable | That, and also: stolen database passwords, copied backups and leaked logs reveal only encrypted values, and changed data is detected and refused |
+| **What changes** | Server and client configuration. No application code | That, and also application code, for the fields, files and messages you choose, one at a time |
+| **When algorithms change again** | Update the configuration of every server and client | Change the policy and rotate keys. Application code stays the same |
+| **How to start** | One server. Change its configuration, check it, then move to the next | One sensitive field in one service. Learn from it, then decide what comes next |
 
-The second step does not replace the first. [Start with your server's configuration](./protect-now/).
+[Start with Protect Now](./protect-now/). It needs no library, and it stays in place when you add one. The library protects the data you choose to put through it. People signed in to your application with permission still see that data, as they should.
 
 ## Deadlines, set and proposed
 

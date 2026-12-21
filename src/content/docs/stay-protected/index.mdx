@@ -12,8 +12,8 @@ Long-term protection is two things together:
 1. **Everything in [Protect Now](../protect-now/)**, kept in place: TLS 1.3 and hybrid key exchange on every connection.
 2. **The PQC Agility library in your applications**, so sensitive data is encrypted and signed before it is stored or sent, and algorithms change by policy instead of by rewriting code.
 
-:::caution[The library is a beta]
-PQC Agility is at `0.1.0-beta.1` and has had no independent security review. Evaluate it and plan with it, but do not protect production data with it yet. The measures in Protect Now do not depend on it.
+:::note[Beta]
+Good for evaluation, prototypes and planning today. Not for production data yet: an independent security review is still to come. The measures in Protect Now do not depend on the library.
 :::
 
 ## What the second part adds
@@ -41,15 +41,37 @@ In the database example, the part that runs in your application names no algorit
 
 Each level reduces risk on its own. You can stop at one and continue later.
 
-| Level | Done when | Typical time |
+| Level | Done when | A good first step |
 | :--- | :--- | :--- |
-| **0. Inventory** | Every connection, key, certificate and sensitive data store is listed with its algorithms and owner | Weeks |
-| **1. Connections** | TLS 1.3 with hybrid key exchange everywhere; TLS 1.2 only for named clients with an end date | Weeks to a few months |
-| **2. Storage** | Every store and backup is encrypted, with keys in a KMS or HSM | Weeks to a few months |
-| **3. Sensitive data** | The most sensitive fields and partner messages are encrypted and signed in the application | Months, service by service |
-| **4. Agility** | Key rotation is practised, policy drives algorithm changes, TLS 1.2 is gone | Within planned modernization |
+| **0. Inventory** | Every connection, key, certificate and sensitive data store is listed with its algorithms and owner | List the public endpoints and the three most sensitive data stores |
+| **1. Connections** | TLS 1.3 with hybrid key exchange everywhere; TLS 1.2 only for named clients with an end date | One server, changed and checked |
+| **2. Storage** | Every store and backup is encrypted, with keys in a KMS or HSM | Check that backups are encrypted too, not only the live database |
+| **3. Sensitive data** | The most sensitive fields and partner messages are encrypted and signed in the application | One field that few places in the code use |
+| **4. Agility** | Key rotation is practised, policy drives algorithm changes, TLS 1.2 is gone | Rotate the key of that one field, as a rehearsal |
 
 Levels 0 to 2 need no library. Levels 3 and 4 are what PQC Agility is for.
+
+## Which field first?
+
+Choose one that is:
+
+* **sensitive for years**, such as an identity number or a diagnosis
+* **used in few places**, so there is little code to find and change
+* **easy to test**, with a clear right answer when it is read back
+
+The time goes less into calling the library than into finding every place that reads or writes the field, including reports and stored procedures. That is why the first field should have few of them.
+
+## Already modernizing? Do it then
+
+Modernization is the cheapest time to add this. You are already reading the old code, working out its business rules and testing the result. Protecting sensitive fields in the same pass avoids opening that code twice.
+
+It is also the moment to ask which rules still serve the business. A like-for-like rewrite carries old limits into new code.
+
+Not modernizing yet? Signatures and key details can go in a separate table, so existing tables can often keep their structure.
+
+## What if you want to stop using it?
+
+You can. The [formats are published](https://github.com/pqc-agility/spec), the code is open source, and the keys are in your own database and secrets store. Your application can read its data through the library and store it another way.
 
 ## By industry
 
