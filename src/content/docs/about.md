@@ -27,7 +27,7 @@ Tests run against published NIST vectors, and the code that parses untrusted dat
 
 ## Who is behind it
 
-PQC Agility is a personal open-source project by **Raghu Veer Dendukuri**, maintained in free time. It grew out of years of designing architectures and reworking databases to last.
+PQC Agility is a personal open-source project by **Raghu Veer Dendukuri**, maintained in free time. Development started in December 2026, after research into post-quantum security. The approach builds on past experience with architecture, modernization, and authenticated encryption to protect data at rest and in transit.
 
 It is built by a person with AI:
 
