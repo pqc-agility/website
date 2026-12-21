@@ -1,16 +1,18 @@
 ---
 title: Cloud load balancers, CDNs and API gateways
-description: Which load balancers, CDNs and API gateways on AWS, Azure, Google Cloud, DigitalOcean, VMware, Nutanix and Proxmox support hybrid post-quantum key exchange, and what to change.
+description: Protect data in transit through cloud services. Which load balancers, CDNs and API gateways on AWS, Azure, Google Cloud, DigitalOcean, VMware, Nutanix and Proxmox support hybrid post-quantum key exchange, and what to change.
 sidebar: { label: Cloud and load balancers }
 ---
 
-If a cloud service ends TLS for you, the provider's settings decide whether visitors get hybrid key exchange, not your server's. Some services already do it by default, some need one setting, and some cannot do it yet.
+This page is about **data in transit**: making the connections through your cloud services safe against *harvest now, decrypt later*. If a cloud service ends TLS for you, the provider's settings decide whether visitors get hybrid key exchange, not your server's. Some services already do it by default, some need one setting, and some cannot do it yet.
 
 :::note[About this page]
 We compared every entry with the provider's own documentation on 21 December 2026. We have not tested these services ourselves, and support can differ by region, plan, product type and date. "Not documented" means that we found no statement about it, not that it is impossible.
 
 The provider's documentation always takes precedence. Try a change on a test system first, and [check your own address](#check-your-own-address) afterwards. This page is general information, not advice for your system. We have no relationship with any provider on it, and product names belong to their owners.
 :::
+
+It does not cover data at rest, such as databases, files and backups. For those, see [Stay Protected](../../stay-protected/). Certificates come [later](../#do-you-need-a-new-certificate).
 
 ## Two connections, not one
 
@@ -32,8 +34,8 @@ A **layer 4** load balancer that passes TLS through has only one connection. You
 | [API Gateway](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html), REST APIs | Hybrid with a `PQ` policy, on Regional and private endpoints. Not on edge-optimized ones | TLS 1.2 only | Choose a policy with `PQ` in its name, for example `SecurityPolicy_TLS13_1_2_PQ_2025_09`. It also needs an [endpoint access mode](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-custom-domain-tls-version.html) |
 | [API Gateway](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-custom-domain-tls-version.html), HTTP and WebSocket APIs | TLS 1.3 is accepted; hybrid is not documented | Not documented | Put CloudFront in front to protect the visitor's side |
 
-:::caution[Load balancers made with the CLI, CloudFormation or CDK]
-The AWS console picks a post-quantum policy for a new listener. The CLI, CloudFormation and CDK still default to `ELBSecurityPolicy-2016-08`, which has none, so set the policy yourself.
+:::caution[Load balancers made with Terraform, CloudFormation, CDK or the CLI]
+The AWS console picks a post-quantum policy for a new listener. The CLI, CloudFormation and CDK still default to `ELBSecurityPolicy-2016-08`, which has none, and the [Terraform provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener) documents the same default. Many examples also name that policy. So set the policy yourself, as shown under [infrastructure as code](#infrastructure-as-code).
 :::
 
 ```bash title="Application or Network Load Balancer"
@@ -110,6 +112,83 @@ These run on any of the three:
 | :--- | :--- |
 | [Kong](https://konghq.com/blog/engineering/post-quantum-cryptography-pqc-in-kong-api-ai-gateway) | Releases built with OpenSSL 3.5, usually on by default. Not in the FIPS builds |
 | [Tyk](https://tyk.io/blog/post-quantum-protection-on-by-default/) | 5.8.16, 5.13.2, 5.15.0 or later in each series: on by default in both directions |
+
+## Infrastructure as code
+
+If Terraform, CloudFormation or a similar tool manages your cloud, make the change there. A change made by hand in the console is undone at the next run, or reported as drift. Search your code for `ELBSecurityPolicy-` to find old policies.
+
+We checked these settings against the provider documentation in December 2026 (Terraform providers `aws` 6.75, `google` 8.12 and `azurerm` 5.16). They are extracts: keep your other settings, and read the plan before you apply it.
+
+### Terraform
+
+```hcl title="AWS: Application Load Balancer. For a Network Load Balancer, use protocol TLS"
+resource "aws_lb_listener" "https" {
+  load_balancer_arn = aws_lb.main.arn
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+  certificate_arn   = aws_acm_certificate.main.arn
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+```
+
+```hcl title="AWS: API Gateway REST API on a Regional custom domain"
+resource "aws_api_gateway_domain_name" "api" {
+  domain_name              = "api.example.com"
+  regional_certificate_arn = aws_acm_certificate.api.arn
+  security_policy          = "SecurityPolicy_TLS13_1_2_PQ_2025_09"
+  endpoint_access_mode     = "BASIC" # AWS recommends moving to STRICT after testing
+
+  endpoint_configuration {
+    types = ["REGIONAL"]
+  }
+}
+```
+
+```hcl title="Google Cloud: global external Application Load Balancer"
+resource "google_compute_ssl_policy" "tls13_hybrid" {
+  name                      = "tls13-hybrid"
+  profile                   = "RESTRICTED"
+  min_tls_version           = "TLS_1_3"
+  post_quantum_key_exchange = "ENABLED"
+}
+
+resource "google_compute_target_https_proxy" "main" {
+  name             = "main"
+  url_map          = google_compute_url_map.main.id
+  ssl_certificates = [google_compute_ssl_certificate.main.id]
+  ssl_policy       = google_compute_ssl_policy.tls13_hybrid.id
+}
+```
+
+| Service | In Terraform |
+| :--- | :--- |
+| CloudFront | Nothing needed: hybrid is on for every policy. For TLS 1.3 only, set `minimum_protocol_version = "TLSv1.3_2025"` in `viewer_certificate`, with your own certificate |
+| Azure Front Door | Nothing needed: `Standard` is the default. The [custom domain resource](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cdn_frontdoor_custom_domain) documents no setting for the key exchange policy |
+| Cloudflare | Keep the zone setting `tls_1_3` on |
+
+### CloudFormation
+
+```yaml title="AWS: Application Load Balancer"
+HttpsListener:
+  Type: AWS::ElasticLoadBalancingV2::Listener
+  Properties:
+    LoadBalancerArn: !Ref LoadBalancer
+    Port: 443
+    Protocol: HTTPS
+    SslPolicy: ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09
+    Certificates:
+      - CertificateArn: !Ref Certificate
+    DefaultActions:
+      - Type: forward
+        TargetGroupArn: !Ref TargetGroup
+```
+
+OpenTofu, Pulumi and CDK create the same resources, so the policy names above apply there too. To keep old policies from coming back, add a check for them to your CI or policy tool.
 
 ## If your service cannot do it yet
 
