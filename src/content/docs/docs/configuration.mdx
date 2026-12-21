@@ -51,7 +51,7 @@ The library has its own database settings, so its tables can be on another serve
 
 | Your application | What to set |
 | :--- | :--- |
-| Many small processes, such as PHP or Python workers that handle one request at a time | `1` or `2`. In our tests, each PHP worker used one connection |
+| Many small processes, such as PHP or Python workers that handle one request at a time | `1` or `2`. In our tests, each PHP worker used one connection. `Provisioning` with the development secret store needs `2` |
 | One process with many threads | About the number of threads that use the library at the same moment |
 
 Keep the result below the limit of the database (`max_connections`), with room for administration and for a second set of servers during a deployment.
@@ -68,7 +68,7 @@ Keep the result below the limit of the database (`max_connections`), with room f
   | Open a field | 2 | 1 |
 
   With 5 ms of network delay, 2 round trips add about 10 ms. Keep the database in the same region as the application.
-* **Choose the timeout for the network.** It limits connecting and waiting for a free connection, and for MySQL and MariaDB also each read and write. For PostgreSQL, a limit for each query is in the source code and will be part of the next beta release.
+* **Choose the timeout for the network.** It limits connecting and waiting for a free connection, and for MySQL and MariaDB also each read and write. For PostgreSQL, a limit for each query, also when the server stops answering, is in the source code and will be part of the next beta release.
 * **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data.
 
 ### PgBouncer
