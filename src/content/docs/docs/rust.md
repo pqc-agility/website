@@ -1,19 +1,21 @@
 ---
 title: Rust
-description: Use the PQC Agility crates from source until they are on crates.io.
+description: Add the PQC Agility crates to your Rust project from crates.io.
 ---
 
 :::note
-The crates are not on crates.io yet; version `0.1.0-beta.1` is being prepared. You need Rust 1.89 or later.
+Version `0.1.0-beta.1` is on [crates.io](https://crates.io/crates/pqc-agility-core). It is a beta: good for evaluation and prototypes, not for production data yet. You need Rust 1.89 or later.
 :::
 
-## Use it from Git
+## Add it to your project
 
 ```toml
 [dependencies]
-pqc-agility-core = { git = "https://github.com/pqc-agility/pqc-agility-rust" }
-pqc-agility-provider-aws-lc = { git = "https://github.com/pqc-agility/pqc-agility-rust" }
+pqc-agility-core = "0.1.0-beta.1"
+pqc-agility-provider-aws-lc = "0.1.0-beta.1"
 ```
+
+API reference: [docs.rs/pqc-agility-core](https://docs.rs/pqc-agility-core/0.1.0-beta.1/). C libraries, checksums and signed proof of origin are on the [release page](https://github.com/pqc-agility/pqc-agility-rust/releases/tag/v0.1.0-beta.1).
 
 ## The crates
 

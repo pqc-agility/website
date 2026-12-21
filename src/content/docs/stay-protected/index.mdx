@@ -45,7 +45,7 @@ Each level reduces risk on its own. You can stop at one and continue later.
 
 | Level | Done when | A good first step |
 | :--- | :--- | :--- |
-| **0. Inventory** | Every connection, key, certificate and sensitive data store is listed with its algorithms and owner | List the public endpoints and the three most sensitive data stores |
+| **0. Inventory** | Every connection, key, certificate and sensitive data store is listed with its algorithms and owner | List the public endpoints and the three most sensitive data stores. [Tools and tips](../protect-now/inventory/) |
 | **1. Connections** | TLS 1.3 with hybrid key exchange everywhere; TLS 1.2 only for named clients with an end date | One server, changed and checked |
 | **2. Storage** | Every store and backup is encrypted, with keys in a KMS or HSM | Check that backups are encrypted too, not only the live database |
 | **3. Sensitive data** | The most sensitive fields and partner messages are encrypted and signed in the application | One field that few places in the code use |

@@ -8,7 +8,7 @@ PQC Agility is a library that encrypts and signs application data with algorithm
 
 | Package | Status |
 | :--- | :--- |
-| [Rust](./rust/) | `0.1.0-beta.1`, built from source. Release on crates.io in preparation |
+| [Rust](./rust/) | `0.1.0-beta.1`, on [crates.io](https://crates.io/crates/pqc-agility-core) |
 | [Python](./python/) | `0.1.0b1`, built from source. Release on PyPI planned |
 | PHP | Next |
 | Node.js, Java, Go, .NET | Planned |
