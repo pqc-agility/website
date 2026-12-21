@@ -4,7 +4,7 @@ description: Install PQC Agility for PHP with Composer and run a first example.
 ---
 
 :::note
-Version `0.1.0-beta.3` is on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility). It is a beta: good for evaluation and prototypes, not for production data yet.
+Version `0.1.0-beta.4` is on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility). It is a beta: good for evaluation and prototypes, not for production data yet.
 :::
 
 ## What you need
@@ -78,7 +78,7 @@ We measured this on 21 December 2026 on GitHub's test machines, with an unoptimi
 
 ### Workerman, Swoole and FrankenPHP
 
-These servers keep PHP running between requests. Open one `Engine` or `Core` in each worker and use it for every request, so the database connection stays open too. Use version `0.1.0-beta.3` or later: earlier versions slowly use more memory in such workers, and return errors after a database restart.
+These servers keep PHP running between requests. Open one `Engine` or `Core` in each worker and use it for every request, so the database connection stays open too. Use the latest version: versions before `0.1.0-beta.3` slowly use more memory in such workers, and return errors after a database restart.
 
 | Server | Where to open it | Good to know |
 | :--- | :--- | :--- |

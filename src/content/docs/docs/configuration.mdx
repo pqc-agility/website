@@ -62,7 +62,7 @@ Keep the result below the limit of the database (`max_connections`), with room f
 * **Let the cache work.** Keys stay in memory for `cache.key_ttl_seconds`, 300 by default. A longer time means fewer trips to the database, but another process can also keep using a revoked key for that long.
 * **Count the round trips.** The policy and the current key version are read each time. With the keys in memory, we measured these round trips to PostgreSQL:
 
-  | Operation | Version `0.1.0-beta.3` | Next beta, already in the source code |
+  | Operation | Version `0.1.0-beta.3` | Since `0.1.0-beta.4` |
   | :--- | :--- | :--- |
   | Protect a field, or search | 4 | 2 |
   | Open a field | 2 | 1 |
@@ -70,14 +70,14 @@ Keep the result below the limit of the database (`max_connections`), with room f
   With 5 ms of network delay, 2 round trips add about 10 ms. Keep the database in the same region as the application.
 * **Choose the timeout for the network.** `PQCA_DB_TIMEOUT_MS` limits connecting, waiting for a free connection, and waiting for each answer. One call can make several queries, so it can take longer than the timeout.
 
-  Our stress tests showed that version `0.1.0-beta.3` can wait much longer when the database is slow or stops answering. This is corrected in the source code and will be part of the next beta.
+  **Update to `0.1.0-beta.4` or later.** Our stress tests showed that earlier versions can wait much longer when the database is slow or stops answering.
 * **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data.
 
 ### PgBouncer
 
 A pooler such as PgBouncer lets many processes share a few database connections. That helps most with PHP-FPM, and when processes × pools would exceed the limit of the database.
 
-We tested the source code of the next beta with PgBouncer 1.24.1 in transaction mode: 24 clients at once used 3 connections to PostgreSQL 19, and all 1,440 requests were correct. Point `PQCA_DB_HOST` and `PQCA_DB_PORT` at PgBouncer, and set the time limit for queries on the database user, because clients share sessions there:
+We tested a development version of `0.1.0-beta.4` with PgBouncer 1.24.1 in transaction mode: 24 clients at once used 3 connections to PostgreSQL 19, and all 1,440 requests were correct. Point `PQCA_DB_HOST` and `PQCA_DB_PORT` at PgBouncer, and set the time limit for queries on the database user, because clients share sessions there:
 
 ```sql
 ALTER ROLE your_runtime_user SET statement_timeout = '5s';
