@@ -8,6 +8,12 @@ Most connections agree on their encryption keys with RSA or elliptic-curve crypt
 
 The risk does not wait for it.
 
+:::note[December 2026: authorities ask for more speed]
+On 3 December, [NIST](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) asked organizations to "aggressively accelerate" the move to post-quantum cryptography. It remains confident in its post-quantum standards, and will soon publish an earlier end date for today's quantum-vulnerable algorithms.
+
+Authorities in the US, UK, France, Germany and Australia made similar statements, and some also point to AI finding weaknesses in current algorithms. The US and Germany said there is no immediate, widespread threat. [FS-ISAC lists them all](https://www.fsisac.com/knowledge/pqc/preparing-the-enterprise-for-post-quantum-cryptography).
+:::
+
 ## Harvest now, decrypt later
 
 An attacker can record encrypted traffic today and store it. When a quantum computer can break the key exchange, the attacker decrypts the recording. Changing your configuration at that point does not help, because the traffic is already in their hands.

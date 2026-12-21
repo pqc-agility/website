@@ -13,7 +13,7 @@ Defence systems usually follow a national algorithm suite. **That suite decides,
 | BSI (Germany), TR-02102-1, version 2026-01 | Recommends post-quantum key agreement only in hybrid form, together with a classical method. [Source](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html) |
 | ANSSI (France), position paper of December 2023 | Strongly emphasizes hybrids in the short and medium term. Optional for hash-based signatures such as SLH-DSA. [Source](https://messervices.cyber.gouv.fr/documents-guides/follow_up_position_paper_on_post_quantum_cryptography.pdf) |
 
-Positions change. Read the current document before you decide.
+Positions change. Read the current document before you decide. On 2 December 2026, NSA told owners of US national security systems to "immediately accelerate" the transition, as [summarized by FS-ISAC](https://www.fsisac.com/knowledge/pqc/preparing-the-enterprise-for-post-quantum-cryptography).
 
 `X25519MLKEM768`, the default in [Protect Now](../../protect-now/), uses ML-KEM-768. **It does not meet CNSA 2.0**, which specifies ML-KEM-1024. It suits business systems and suppliers outside that scope.
 

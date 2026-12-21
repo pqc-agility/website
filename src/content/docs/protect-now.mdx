@@ -5,7 +5,7 @@ description: Make TLS 1.3 with hybrid post-quantum key exchange the default, and
 import ConfigPicker from "../../components/ConfigPicker.astro";
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 
-One change stops recorded traffic from being decrypted later: **TLS 1.3 with the hybrid key exchange `X25519MLKEM768`, as the default everywhere.** It needs no new certificates and no change to your applications.
+One change stops recorded traffic from being decrypted later: **TLS 1.3 with the hybrid key exchange `X25519MLKEM768`, as the default everywhere.** It needs no post-quantum certificate and no change to your applications.
 
 :::caution[TLS 1.3 alone is not enough]
 TLS 1.3 with a classical key exchange can still be recorded now and decrypted later. The protection comes from the hybrid group, and both sides must offer it.
@@ -92,7 +92,19 @@ access_log /var/log/nginx/tls.log tls;
 
 ## Do you need a new certificate?
 
-No. Hybrid key exchange works with the certificate you have, from any certificate authority, so there is no reason to wait.
+Not for hybrid key exchange. It works with the certificate you have, from any certificate authority, so there is no reason to wait.
+
+:::caution[Check for P-256 authorities before 15 March 2027]
+From that date Chrome [intends to stop trusting](https://blog.google/security/keeping-https-connections-safe-in-chrome/) public certificates issued through a certificate authority key of the type ECDSA P-256. Those websites need a new certificate. Private certificate authorities are not affected by the Chrome change.
+:::
+
+This shows the keys in your certificate chain:
+
+```bash title="Check"
+openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | grep PKEY
+```
+
+The first line is your own certificate, and the lines after it are the authorities. If one of those says `prime256v1`, or `id-ecPublicKey, 256 (bit)` in some OpenSSL versions, ask your certificate authority or hosting provider for a replacement. Chrome also encourages moving your own key away from P-256.
 
 Certificates prove who you are talking to. They do not protect recorded traffic, so they come later. As of December 2026:
 
@@ -106,7 +118,7 @@ Certificates prove who you are talking to. They do not protect recorded traffic,
 | Default protocol | TLS 1.2 or 1.3 | TLS 1.3 |
 | Key exchange | X25519 or P-256 | `X25519MLKEM768` |
 | Traffic recorded today | Can be decrypted by a future quantum computer | Stays protected unless both ML-KEM and X25519 are broken |
-| Certificates | RSA or ECDSA | The same |
+| Certificates | RSA or ECDSA | The same, unless issued through a P-256 authority |
 
 ## What this does not cover
 
