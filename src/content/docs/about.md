@@ -27,7 +27,7 @@ Tests run against published NIST vectors, and the code that parses untrusted dat
 
 ## Who is behind it
 
-PQC Agility is a personal open-source project by **Raghu Veer Dendukuri**, maintained in free time. Development started in December 2026, after research into post-quantum security. The approach builds on past experience with architecture, modernization, and authenticated encryption to protect data at rest and in transit.
+PQC Agility is a personal open-source project by **Raghu Veer Dendukuri**, maintained in free time. Development started in December 2026, after research into post-quantum security. The approach builds on past experience with architecture, modernization, and authenticated encryption to protect data at rest and in transit. Raghu Veer's article [Extending HTTPS and TDE](https://www.raghuveer.page/extending-https-and-tde-application-managed-authenticated-encryption-and-cryptographic-agility-for-the-post-quantum-era/) explains the background.
 
 It is built by a person with AI:
 
