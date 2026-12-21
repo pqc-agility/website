@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const base = (process.env.SITE_BASE ?? "/website").replace(/\/$/, "");
+const base = (process.env.SITE_BASE ?? "/").replace(/\/$/, "");
 const pages = readdirSync("dist", { recursive: true }).map(String).filter((f) => f.endsWith(".html"));
 const html = (file) => readFileSync(file, "utf8");
 let broken = 0;

@@ -1,6 +1,6 @@
 # PQC Agility website
 
-The website and documentation of [PQC Agility](https://github.com/pqc-agility), for `pqcagility.dev`. A static site built with [Astro](https://astro.build) and Starlight, published on GitHub Pages.
+The website and documentation of [PQC Agility](https://github.com/pqc-agility), at [pqcagility.dev](https://pqcagility.dev). A static site built with [Astro](https://astro.build) and Starlight, published on GitHub Pages.
 
 ```bash
 git clone --recurse-submodules https://github.com/pqc-agility/website.git

@@ -1,10 +1,10 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 
-// SITE_URL and SITE_BASE are set by the deploy workflow: the GitHub address now, pqcagility.dev later.
+// SITE_URL and SITE_BASE can override the address, for example for a preview under a sub-path.
 export default defineConfig({
-  site: process.env.SITE_URL ?? "https://pqc-agility.github.io",
-  base: process.env.SITE_BASE ?? "/website",
+  site: process.env.SITE_URL ?? "https://pqcagility.dev",
+  base: process.env.SITE_BASE ?? "/",
   trailingSlash: "always",
   integrations: [
     starlight({
