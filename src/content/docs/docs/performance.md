@@ -56,6 +56,25 @@ With one thread, in milliseconds. The first number is the median; 99% of the ope
 * **The public-key envelope costs speed.** Compared with the shared key, it gave 22 to 29% fewer operations per second with 1 or 4 threads, and 35 to 41% fewer when the CPU was busy with 16 or 64. Choose by who must open or check the data, not by speed alone.
 * **Category 5 costs storage more than speed.** Protecting was as fast as with the category 3 envelope. Opening was 1 to 6% slower with 4 or more threads, because an ML-DSA-87 signature takes longer to verify and each value is larger to read. Each value stores about 1.8 KB more.
 
+## On Windows
+
+The results above were measured on Linux. On Windows, the post-quantum algorithms are slower. aws-lc, the cryptographic library underneath, includes its optimised code for ML-KEM, ML-DSA and X25519 only on Linux and macOS; on Windows it uses portable C instead.
+
+The cryptography alone, one call at a time, on the same computer: Windows 11 directly, and Linux in a container.
+
+| Operation | Linux | Windows |
+| :--- | ---: | ---: |
+| AES-256-CTR, 20 bytes | 0.3 µs | 0.3 µs |
+| HMAC-SHA512, 200 bytes | 1.5 µs | 1.7 µs |
+| X25519MLKEM768 encapsulate / decapsulate | 53 / 46 µs | 302 / 247 µs |
+| ML-KEM-1024 encapsulate / decapsulate | 24 / 26 µs | 79 / 91 µs |
+| ML-DSA-65 sign / verify | 128 / 40 µs | 493 / 137 µs |
+| ML-DSA-87 sign / verify | 148 / 68 µs | 604 / 221 µs |
+
+* **Shared key:** the same speed on both.
+* **Public-key envelope:** on Windows, protecting a value takes about 0.6 ms more processor time and opening one about 0.3 ms more. With category 5, about 0.5 ms and 0.2 ms more.
+* **What to choose:** Windows is fine for development and for modest volumes. For servers that protect or open many values with the public-key envelope, use Linux or macOS.
+
 ## Eight hours without a break
 
 Fast for a few seconds is not enough: a library must also stay correct and steady for hours, and recover when the database drops its connections. So we ran it for 8 hours, on 22 December 2026, with the same code plus one later MySQL change.
