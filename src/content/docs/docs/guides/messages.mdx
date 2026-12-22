@@ -3,19 +3,35 @@ title: Messages between organizations
 description: Send a signed, encrypted message to a partner organization.
 ---
 import { Tabs, TabItem } from "@astrojs/starlight/components";
-import RustExample from "../../../../components/RustExample.astro";
+import Example from "../../../../components/Example.astro";
 import messages from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/messages.rs?raw";
+import py from "../../../../../pqc-agility-python/examples/messages.py?raw";
+import php from "../../../../../pqc-agility-php/examples/messages.php?raw";
 
 A bank sends a payment instruction to a partner bank. The payload is encrypted to the receiver's public key (X25519MLKEM768, a post-quantum hybrid) and signed with the sender's ML-DSA-65 key. The receiver checks the signature, the endpoint the message was meant for, and that it has not seen the message before, then decrypts.
 
 Each organization publishes its public keys and registers the other as a counterparty with a channel policy. Publishing public keys needs no access to any private key. Both organizations share one database in the example; in practice each runs its own and exchanges public keys out of band.
 
-Run it with `crates/pqc-agility-examples/run.sh messages`; see [how to run the examples](../).
-
 <Tabs syncKey="language">
 <TabItem label="Rust">
 
-<RustExample name="messages" code={messages} />
+Run it with `crates/pqc-agility-examples/run.sh messages` in the [Rust repository](https://github.com/pqc-agility/pqc-agility-rust); see [how to run the examples](../).
+
+<Example lang="rust" name="messages" code={messages} />
+
+</TabItem>
+<TabItem label="Python">
+
+Run it with `examples/run.sh messages` in the [Python repository](https://github.com/pqc-agility/pqc-agility-python).
+
+<Example lang="python" name="messages" code={py} />
+
+</TabItem>
+<TabItem label="PHP">
+
+Run it with `examples/run.sh messages` in the [PHP repository](https://github.com/pqc-agility/pqc-agility-php).
+
+<Example lang="php" name="messages" code={php} />
 
 </TabItem>
 </Tabs>

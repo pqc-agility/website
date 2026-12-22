@@ -3,7 +3,7 @@ title: Key rotation
 description: Move existing values to a new key version, with approval, checks and cutover.
 ---
 import { Tabs, TabItem } from "@astrojs/starlight/components";
-import RustExample from "../../../../components/RustExample.astro";
+import Example from "../../../../components/Example.astro";
 import rotation from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/rotation.rs?raw";
 
 1. The provisioning service adds version 2. New values are protected under it at once; version 1 can still open existing values.
@@ -14,12 +14,22 @@ import rotation from "../../../../../pqc-agility-rust/crates/pqc-agility-example
 
 The example rotates rows in place, so validation compares the table with itself. The main workflow reads from a replica and writes to a new database, and then validation compares the two copies; the calls are the same, with a different source and target.
 
-Run it with `crates/pqc-agility-examples/run.sh rotation`; see [how to run the examples](../).
-
 <Tabs syncKey="language">
 <TabItem label="Rust">
 
-<RustExample name="rotation" code={rotation} />
+Run it with `crates/pqc-agility-examples/run.sh rotation` in the [Rust repository](https://github.com/pqc-agility/pqc-agility-rust); see [how to run the examples](../).
+
+<Example lang="rust" name="rotation" code={rotation} />
+
+</TabItem>
+<TabItem label="Python">
+
+Not yet in Python: the operations are not in the library's C interface yet. See the Rust tab.
+
+</TabItem>
+<TabItem label="PHP">
+
+Not yet in PHP: the operations are not in the library's C interface yet. See the Rust tab.
 
 </TabItem>
 </Tabs>

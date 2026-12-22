@@ -4,3 +4,9 @@
 [submodule "pqc-agility-rust"]
 	path = pqc-agility-rust
 	url = https://github.com/pqc-agility/pqc-agility-rust.git
+[submodule "pqc-agility-python"]
+	path = pqc-agility-python
+	url = https://github.com/pqc-agility/pqc-agility-python.git
+[submodule "pqc-agility-php"]
+	path = pqc-agility-php
+	url = https://github.com/pqc-agility/pqc-agility-php.git

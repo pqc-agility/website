@@ -3,7 +3,7 @@ title: Erasure with retention
 description: Erase a person's data by destroying their key, after retention rules allow it.
 ---
 import { Tabs, TabItem } from "@astrojs/starlight/components";
-import RustExample from "../../../../components/RustExample.astro";
+import Example from "../../../../components/Example.astro";
 import erasure from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/erasure.rs?raw";
 
 Each customer's values are protected under their own key, wrapped by a key-encryption key. Destroying the customer's key makes every copy of those values unreadable, including copies in backups and replicas, without finding and deleting each one.
@@ -12,12 +12,22 @@ Retention rules come first: here the marketing email can be erased at once, whil
 
 Running services hold resolved keys for `cache.key_ttl_seconds` (300 by default), so an erasure takes effect in them within that time. The example sets 0 so the effect shows at once.
 
-Run it with `crates/pqc-agility-examples/run.sh erasure`; see [how to run the examples](../).
-
 <Tabs syncKey="language">
 <TabItem label="Rust">
 
-<RustExample name="erasure" code={erasure} />
+Run it with `crates/pqc-agility-examples/run.sh erasure` in the [Rust repository](https://github.com/pqc-agility/pqc-agility-rust); see [how to run the examples](../).
+
+<Example lang="rust" name="erasure" code={erasure} />
+
+</TabItem>
+<TabItem label="Python">
+
+Not yet in Python: the operations are not in the library's C interface yet. See the Rust tab.
+
+</TabItem>
+<TabItem label="PHP">
+
+Not yet in PHP: the operations are not in the library's C interface yet. See the Rust tab.
 
 </TabItem>
 </Tabs>

@@ -3,7 +3,7 @@ title: Python
 description: Build PQC Agility for Python from source and run a first example.
 ---
 import { Code } from "@astrojs/starlight/components";
-import sealFile from "../../../../examples/seal_file.py?raw";
+import core from "../../../../pqc-agility-python/examples/core.py?raw";
 
 :::note
 The package is not on PyPI yet. For now, build it from source. You need Git, Python 3.12 or 3.14, Rust 1.89 or later and a C compiler.
@@ -30,9 +30,13 @@ export PQCA_LIBRARY="$PWD/rust/target/debug/libpqc_agility.so"
 
 ## First example
 
-This seals a file and needs no database. It uses `uuid.uuid7`, which needs Python 3.14.
+This signs and verifies with ML-DSA-65 and agrees on a secret with ML-KEM-768. It needs no database.
 
-<Code code={sealFile} lang="python" title="seal_file.py" />
+<Code code={core} lang="python" title="core.py" />
+
+## Working examples
+
+The [guides](../guides/) show a complete Python program for each workflow: fields and search, the public-key envelope, messages between organizations, the live CBOM, files, and the algorithms on their own. CI runs every one of them against PostgreSQL. In the repository, run them with `examples/run.sh`. Erasure and key rotation are not in Python yet.
 
 ## Which class to use
 

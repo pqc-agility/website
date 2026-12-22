@@ -50,6 +50,10 @@ var_dump($core->verify('ML-DSA-65', $key['public'], 'Changed', $signature)); // 
 php sign.php
 ```
 
+## Working examples
+
+The [guides](../guides/) show a complete PHP program for each workflow: fields and search, the public-key envelope, messages between organizations, the live CBOM, files, and the algorithms on their own. CI runs every one of them against PostgreSQL. In the [repository](https://github.com/pqc-agility/pqc-agility-php), run them with `examples/run.sh`. Erasure and key rotation are not in PHP yet.
+
 ## Web servers
 
 By default, PHP allows FFI, its interface to native libraries, only on the command line and in preloaded files. Keep that setting and preload this package. The rest of your application then still cannot use FFI:

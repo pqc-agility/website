@@ -1,0 +1,28 @@
+---
+// One example program, shown whole, from a pinned submodule (pqc-agility-rust, -python, or -php).
+// The page imports the file (`?raw`), so a renamed or removed file fails the build.
+import { execFileSync } from "node:child_process";
+import { Code } from "@astrojs/starlight/components";
+
+const languages = {
+  rust: { repo: "pqc-agility-rust", dir: "crates/pqc-agility-examples/examples", ext: "rs" },
+  python: { repo: "pqc-agility-python", dir: "examples", ext: "py" },
+  php: { repo: "pqc-agility-php", dir: "examples", ext: "php" },
+} as const;
+
+interface Props {
+  lang: keyof typeof languages;
+  name: string; // example name, e.g. "fields"
+  code: string;
+}
+const { lang, name, code } = Astro.props;
+const { repo, dir, ext } = languages[lang];
+const commit = execFileSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const path = `${dir}/${name}.${ext}`;
+const url = `https://github.com/pqc-agility/${repo}/blob/${commit}/${path}`;
+---
+
+<p class="example-source">
+  <a href={url}>{path}</a> at commit <code>{commit.slice(0, 7)}</code>, run in CI against PostgreSQL 19 over TLS.
+</p>
+<Code code={code} lang={lang} title={`${name}.${ext}`} />

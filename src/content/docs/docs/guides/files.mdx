@@ -3,17 +3,37 @@ title: Files
 description: Protect a large file, open it whole, or read only the part you need.
 ---
 import { Tabs, TabItem } from "@astrojs/starlight/components";
-import RustExample from "../../../../components/RustExample.astro";
+import Example from "../../../../components/Example.astro";
 import files from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/files.rs?raw";
+import py from "../../../../../pqc-agility-python/examples/files.py?raw";
+import php from "../../../../../pqc-agility-php/examples/files.php?raw";
 
 A protected file is split into chunks (1 MiB by default), each encrypted with AES-256-CTR, and signed once over the list of chunk hashes. Protecting holds at most two chunks in memory, so files of any size stream through. Opening checks the signature before anything else. A range read fetches and checks only the chunks it covers, which suits object storage such as S3. A changed byte is refused.
-
-Run it with `crates/pqc-agility-examples/run.sh files`; see [how to run the examples](../).
 
 <Tabs syncKey="language">
 <TabItem label="Rust">
 
-<RustExample name="files" code={files} />
+Run it with `crates/pqc-agility-examples/run.sh files` in the [Rust repository](https://github.com/pqc-agility/pqc-agility-rust); see [how to run the examples](../).
+
+<Example lang="rust" name="files" code={files} />
+
+</TabItem>
+<TabItem label="Python">
+
+In Python, files use the `Core` form: the application supplies the keys, for example from its own secrets store. Files open whole; range reads are in Rust for now.
+
+Run it with `examples/run.sh files` in the [Python repository](https://github.com/pqc-agility/pqc-agility-python).
+
+<Example lang="python" name="files" code={py} />
+
+</TabItem>
+<TabItem label="PHP">
+
+In PHP, files use the `Core` form: the application supplies the keys, for example from its own secrets store. Files open whole; range reads are in Rust for now.
+
+Run it with `examples/run.sh files` in the [PHP repository](https://github.com/pqc-agility/pqc-agility-php).
+
+<Example lang="php" name="files" code={php} />
 
 </TabItem>
 </Tabs>
