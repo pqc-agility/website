@@ -14,7 +14,7 @@ description: Fields, blind indexes, key labels, policies and rotation, in plain 
 
 ## Encrypt, then sign, then verify before decrypting
 
-Every value is encrypted and then signed, or authenticated with a keyed hash. When it is read, that signature or keyed hash is checked **before** anything is decrypted. A value that was changed, or moved to another row or table, is refused.
+Every value is encrypted and then signed with a digital signature, or authenticated with a message authentication code. When it is read, that signature or code is checked **before** anything is decrypted. A value that was changed, or moved to another row or table, is refused.
 
 ## Key label and key version
 
@@ -25,7 +25,7 @@ Policy ties each protected column to a **key label**, such as `customer-data`. E
 | Mode | How it works | Good for |
 | :--- | :--- | :--- |
 | A, purpose key | One key per purpose | Most fields |
-| B, key encapsulation | Anyone with the public key can write; only the holder of the private key can read | Collecting data in places that must not read it |
+| B, public-key envelope | A new data key for each value, encapsulated to the reader's public key: anyone with the public key can write; only the holder of the private key can read | Collecting data in places that must not read it |
 | C, key per person | Each person's data has its own key | Erasing one person's data by destroying the key |
 
 ## Blind index
@@ -53,3 +53,21 @@ So keep the three roles separate, give the provisioning and policy roles only to
 ## Rotation
 
 To change an algorithm, add a key version, let new values use it, and move the old values in batches. Check them before you retire the old version. The application code stays the same.
+
+## Terms we use
+
+We name each algorithm by its job. Where a term has more than one meaning in the industry, this is the one we use.
+
+| Term | Meaning here | Examples | Source |
+| :--- | :--- | :--- | :--- |
+| **Symmetric algorithm** | The same secret key protects and opens, or creates and checks | AES-256-CTR, HMAC-SHA512 | |
+| **Asymmetric algorithm** | A key pair: a public key that can be shared and a private key that is kept secret. Also called public-key cryptography | ML-KEM, ML-DSA, X25519 | |
+| **Encryption** | Makes data unreadable without the key. It does not show whether someone changed the data | AES-256-CTR | [NIST SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final) |
+| **Message authentication code (MAC)** | Shows that data was not changed and came from a holder of the secret key. Anyone who can check a MAC can also create one | HMAC-SHA512 | [FIPS 198-1](https://csrc.nist.gov/pubs/fips/198-1/final) |
+| **Digital signature** | Shows that data was not changed and who signed it. Only the private key creates it; anyone with the public key can check it | ML-DSA-65 | [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) |
+| **Key encapsulation (KEM)** | Creates a new secret key for the holder of a public key, with a ciphertext that only the private key opens | ML-KEM-768, X25519MLKEM768 | [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), [NIST SP 800-227](https://csrc.nist.gov/pubs/sp/800/227/final) |
+| **Key exchange** | The two sides of a connection agree on a secret key, as in the TLS 1.3 handshake | X25519MLKEM768 in TLS 1.3 | [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html) |
+| **Post-quantum hybrid** | A post-quantum and a classical algorithm combined, so that an attacker must break both. The IETF calls this a *PQ/T hybrid* (post-quantum/traditional). We do not write "hybrid" alone, because it also names the combination of asymmetric and symmetric algorithms | X25519MLKEM768: ML-KEM-768 with X25519 | [RFC 9794](https://www.rfc-editor.org/rfc/rfc9794.html) |
+| **Data key** | The symmetric key that encrypts one value or file | | |
+| **Public-key envelope** | Mode B: a new data key for each value, delivered by key encapsulation to the reader's public key; the value itself is encrypted with a symmetric algorithm. A form of hybrid public-key encryption in the general sense, not the HPKE standard | X25519MLKEM768 with AES-256-CTR | General idea: [RFC 9180](https://www.rfc-editor.org/rfc/rfc9180.html) |
+| **Blind index** | A keyed hash of a normalised value, so that equal values can be found without decrypting | HMAC-SHA512 | |

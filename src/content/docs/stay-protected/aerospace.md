@@ -9,7 +9,7 @@ These points are general engineering advice, not taken from an aerospace regulat
 
 ## Do first
 
-Make TLS 1.3 with hybrid key exchange the default for design systems, supplier portals and ground systems. See [Protect Now](../../protect-now/).
+Make TLS 1.3 with [post-quantum hybrid key exchange](/docs/concepts/#terms-we-use) the default for design systems, supplier portals and ground systems. See [Protect Now](../../protect-now/).
 
 ## Plan early for signatures
 

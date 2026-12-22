@@ -6,7 +6,7 @@ sidebar: { label: Inventory (CBOM) }
 
 You cannot change cryptography that you do not know about. A **cryptographic bill of materials (CBOM)** is a list of the cryptography you use: algorithms, keys, certificates and protocols, and where each one is. The common format is [CycloneDX](https://cyclonedx.org/capabilities/cbom/), version 1.6 or later.
 
-You do not need a finished inventory to begin. Configure hybrid key exchange on your public servers while you build the list.
+You do not need a finished inventory to begin. Configure [post-quantum hybrid key exchange](/docs/concepts/#terms-we-use) on your public servers while you build the list.
 
 ## Start small
 

@@ -1,6 +1,6 @@
 ---
 title: Stay Protected
-description: The long-term approach, TLS 1.3 with hybrid key exchange plus PQC Agility inside your applications.
+description: The long-term approach, TLS 1.3 with post-quantum hybrid key exchange plus PQC Agility inside your applications.
 sidebar: { label: The long-term approach }
 ---
 import { Code, Tabs, TabItem } from "@astrojs/starlight/components";
@@ -9,7 +9,7 @@ import sealFile from "../../../../examples/seal_file.py?raw";
 
 Long-term protection is two things together:
 
-1. **Everything in [Protect Now](../protect-now/)**, kept in place: TLS 1.3 and hybrid key exchange on every connection.
+1. **Everything in [Protect Now](../protect-now/)**, kept in place: TLS 1.3 and [post-quantum hybrid key exchange](/docs/concepts/#terms-we-use) on every connection.
 2. **The PQC Agility library in your applications**, so sensitive data is encrypted and signed before it is stored or sent, and algorithms change by policy instead of by rewriting code.
 
 :::note[Beta]
@@ -18,7 +18,7 @@ Good for evaluation, prototypes and planning today. Not for production data yet:
 
 ## What the second part adds
 
-| Threat | TLS 1.3 with hybrid key exchange | Storage encryption | PQC Agility |
+| Threat | TLS 1.3 with post-quantum hybrid key exchange | Storage encryption | PQC Agility |
 | :--- | :--- | :--- | :--- |
 | Recorded network traffic | Protected | Not covered | Protected, for the fields and messages you choose |
 | Stolen disk or backup | Not covered | Protected | Protected, for the data you choose |
@@ -26,7 +26,7 @@ Good for evaluation, prototypes and planning today. Not for production data yet:
 | A value changed in the database | Not covered | Not covered | Detected and refused |
 | The next change of algorithm | New configuration | New configuration | New policy and controlled key rotation |
 
-Every value is encrypted with AES-256 and then signed, or authenticated with a keyed hash. That signature or keyed hash is checked **before** anything is decrypted, so changed data is refused. [How this works](../docs/concepts/).
+Every value is encrypted with AES-256 and then signed with a digital signature, or authenticated with a message authentication code. That signature or code is checked **before** anything is decrypted, so changed data is refused. [How this works](../docs/concepts/).
 
 ## What it looks like in code
 
@@ -46,7 +46,7 @@ Each level reduces risk on its own. You can stop at one and continue later.
 | Level | Done when | A good first step |
 | :--- | :--- | :--- |
 | **0. Inventory** | Every connection, key, certificate and sensitive data store is listed with its algorithms and owner | List the public endpoints and the three most sensitive data stores. [Tools and tips](../protect-now/inventory/) |
-| **1. Connections** | TLS 1.3 with hybrid key exchange everywhere; TLS 1.2 only for named clients with an end date | One server, changed and checked |
+| **1. Connections** | TLS 1.3 with post-quantum hybrid key exchange everywhere; TLS 1.2 only for named clients with an end date | One server, changed and checked |
 | **2. Storage** | Every store and backup is encrypted, with keys in a KMS or HSM | Check that backups are encrypted too, not only the live database |
 | **3. Sensitive data** | The most sensitive fields and partner messages are encrypted and signed in the application | One field that few places in the code use |
 | **4. Agility** | Key rotation is practised, policy drives algorithm changes, TLS 1.2 is gone | Rotate the key of that one field, as a rehearsal |
@@ -81,7 +81,7 @@ The technology is the same everywhere. What differs is the data, the rules and w
 
 | Need | What PQC Agility provides | What stays with you |
 | :--- | :--- | :--- |
-| Sensitive values unreadable where they are stored | Encrypted and signed fields and files, with search through keyed hashes | Choosing the fields, and who may use the application |
+| Sensitive values unreadable where they are stored | Encrypted and authenticated fields and files, with search through blind indexes | Choosing the fields, and who may use the application |
 | Messages between organizations | Signed and encrypted envelopes, with replay protection | Agreements with each partner |
 | Changing algorithms without rewriting systems | Policy profiles and controlled key rotation | Governance and timing |
 | Knowing which cryptography is in use | A record of the algorithms and key versions behind stored values | Inventory of everything outside the library |

@@ -7,7 +7,7 @@ description: Protecting health records that stay sensitive for a lifetime.
 
 ## Do first
 
-Make TLS 1.3 with hybrid key exchange the default between clinics, laboratories, insurers and cloud services. Medical devices that support only TLS 1.2 need a named owner, a separate network segment and an end date. See [Protect Now](../../protect-now/).
+Make TLS 1.3 with [post-quantum hybrid key exchange](/docs/concepts/#terms-we-use) the default between clinics, laboratories, insurers and cloud services. Medical devices that support only TLS 1.2 need a named owner, a separate network segment and an end date. See [Protect Now](../../protect-now/).
 
 ## Then
 

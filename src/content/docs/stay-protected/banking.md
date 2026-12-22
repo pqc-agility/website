@@ -7,7 +7,7 @@ description: Where post-quantum protection fits in banking and payments, and wha
 
 ## Do first
 
-Make TLS 1.3 with hybrid key exchange the default at customer-facing edges and on partner links. Agree strict mode with payment partners where both sides support it. See [Protect Now](../../protect-now/).
+Make TLS 1.3 with [post-quantum hybrid key exchange](/docs/concepts/#terms-we-use) the default at customer-facing edges and on partner links. Agree strict mode with payment partners where both sides support it. See [Protect Now](../../protect-now/).
 
 ## Then
 
