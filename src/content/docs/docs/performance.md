@@ -5,17 +5,21 @@ description: How fast PQC Agility protects, opens and searches fields with Postg
 
 How fast is the library when it protects, opens and searches a field? We measured version `0.1.0-beta.4` on 21 December 2026, on a laptop. Use these numbers to plan, then measure with your own servers.
 
-## Two sets of algorithms
+## Three sets of algorithms
 
-Both are meant to resist quantum computers. They differ in how the data key is obtained and in how a value is authenticated. See [Terms we use](../concepts/#terms-we-use).
+All are meant to resist quantum computers. They differ in how the data key is obtained, in how a value is authenticated, and in strength. See [Terms we use](../concepts/#terms-we-use).
 
-| | Shared key | Public-key envelope |
-| :--- | :--- | :--- |
-| **Encryption** | AES-256-CTR *(symmetric)* | AES-256-CTR *(symmetric)* |
-| **Data key** | One secret key per purpose, shared by writers and readers | A new key for each value, by X25519MLKEM768 key encapsulation to the reader's public key *(asymmetric, post-quantum hybrid)* |
-| **Authentication** | HMAC-SHA512 message authentication code *(symmetric)* | ML-DSA-65 digital signature *(asymmetric)* |
-| **Search** | HMAC-SHA512 blind index *(symmetric)* | HMAC-SHA512 blind index *(symmetric)* |
-| **Useful when** | The same organisation protects and opens the data | Others must be able to check who protected the data, or a writer must not be able to open it |
+| | Shared key | Public-key envelope | Public-key envelope, category 5 |
+| :--- | :--- | :--- | :--- |
+| **Encryption** | AES-256-CTR *(symmetric)* | AES-256-CTR *(symmetric)* | AES-256-CTR *(symmetric)* |
+| **Data key** | One secret key per purpose, shared by writers and readers | A new key for each value, by X25519MLKEM768 key encapsulation to the reader's public key *(asymmetric, post-quantum hybrid)* | A new key for each value, by ML-KEM-1024 key encapsulation *(asymmetric, post-quantum only)* |
+| **Authentication** | HMAC-SHA512 message authentication code *(symmetric)* | ML-DSA-65 digital signature *(asymmetric)* | ML-DSA-87 digital signature *(asymmetric)* |
+| **Search** | HMAC-SHA512 blind index *(symmetric)* | HMAC-SHA512 blind index *(symmetric)* | HMAC-SHA512 blind index *(symmetric)* |
+| **NIST security category** | 5 | 3 | 5 |
+| **Stored with each value** | A 64-byte code | A 1,120-byte encapsulation and a 3,309-byte signature | A 1,568-byte encapsulation and a 4,627-byte signature |
+| **Useful when** | The same organisation protects and opens the data | Others must be able to check who protected the data, or a writer must not be able to open it | The same, where a policy requires category 5, such as CNSA 2.0 |
+
+Sizes are before Base64 or hex encoding. The shared key's category covers the algorithms; its keys reach the application over a connection, which needs [TLS 1.3 with post-quantum hybrid key exchange](../../protect-now/).
 
 ## Operations per second
 
@@ -28,6 +32,8 @@ With 16 threads, which gave the best results on this computer:
 | Shared key | Search | 16,500 | 16,600 | 15,200 |
 | Public-key envelope | Protect | 8,800 | 9,600 | 9,400 |
 | Public-key envelope | Open | 19,200 | 19,200 | 18,600 |
+| Envelope, category 5 | Protect | 8,800 | 9,700 | 9,500 |
+| Envelope, category 5 | Open | 18,300 | 18,400 | 17,500 |
 
 ## Time for one operation
 
@@ -40,12 +46,15 @@ With one thread, in milliseconds. The first number is the median; 99% of the ope
 | Shared key | Search | 0.65 / 1.13 | 0.86 / 1.82 | 0.88 / 1.95 |
 | Public-key envelope | Protect | 0.98 / 1.71 | 1.16 / 2.38 | 1.16 / 2.39 |
 | Public-key envelope | Open | 0.46 / 0.83 | 0.57 / 1.07 | 0.58 / 1.31 |
+| Envelope, category 5 | Protect | 0.99 / 1.67 | 1.14 / 1.90 | 1.15 / 1.90 |
+| Envelope, category 5 | Open | 0.48 / 0.83 | 0.58 / 1.03 | 0.60 / 1.07 |
 
 ## What to expect in your application
 
 * **The network matters most.** Here the database was on the same computer. On another server, every round trip adds the network delay. With PostgreSQL, protecting a field takes 2 round trips and opening one takes 1. See [Configuration](../configuration/#when-the-database-is-on-another-server).
 * **More threads help only while the CPU has room.** With 64 threads, the results were lower than with 16.
 * **The public-key envelope costs speed.** Compared with the shared key, it gave 22 to 29% fewer operations per second with 1 or 4 threads, and 35 to 41% fewer when the CPU was busy with 16 or 64. Choose by who must open or check the data, not by speed alone.
+* **Category 5 costs storage more than speed.** Protecting was as fast as with the category 3 envelope. Opening was 1 to 6% slower with 4 or more threads, because an ML-DSA-87 signature takes longer to verify and each value is larger to read. Each value stores about 1.8 KB more.
 
 ## Eight hours without a break
 
@@ -77,6 +86,7 @@ What we found:
 * **Database:** one at a time, over TLS, with default settings and one connection per thread. Keys were in the library's memory.
 * **Not included:** your application's own query that stores or reads the protected value.
 * **Repetitions:** 3 seconds each, three times. The tables show the middle result.
+* **Category 5:** measured on 22 December 2026 with the code of the long run below. The category 3 envelope, measured again in the same session, came within 3% of its results here.
 * **The long run:** 8 hours, 00:14 to 08:15, at a fixed rate well below the most the computer could do.
 
 This is not a comparison of databases: they were not tuned. The [scripts and all results, including the minute-by-minute log of the long run,](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks) are public, so you can run the same test yourself.
