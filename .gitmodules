@@ -1,3 +1,6 @@
 [submodule "spec"]
 	path = spec
 	url = https://github.com/pqc-agility/spec.git
+[submodule "pqc-agility-rust"]
+	path = pqc-agility-rust
+	url = https://github.com/pqc-agility/pqc-agility-rust.git

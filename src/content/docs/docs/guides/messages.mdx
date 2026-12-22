@@ -1,0 +1,21 @@
+---
+title: Messages between organizations
+description: Send a signed, encrypted message to a partner organization.
+---
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import RustExample from "../../../../components/RustExample.astro";
+import messages from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/messages.rs?raw";
+
+A bank sends a payment instruction to a partner bank. The payload is encrypted to the receiver's public key (X25519MLKEM768, a post-quantum hybrid) and signed with the sender's ML-DSA-65 key. The receiver checks the signature, the endpoint the message was meant for, and that it has not seen the message before, then decrypts.
+
+Each organization publishes its public keys and registers the other as a counterparty with a channel policy. Publishing public keys needs no access to any private key. Both organizations share one database in the example; in practice each runs its own and exchanges public keys out of band.
+
+Run it with `crates/pqc-agility-examples/run.sh messages`; see [how to run the examples](../).
+
+<Tabs syncKey="language">
+<TabItem label="Rust">
+
+<RustExample name="messages" code={messages} />
+
+</TabItem>
+</Tabs>

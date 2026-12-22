@@ -1,0 +1,23 @@
+---
+title: Erasure with retention
+description: Erase a person's data by destroying their key, after retention rules allow it.
+---
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import RustExample from "../../../../components/RustExample.astro";
+import erasure from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/erasure.rs?raw";
+
+Each customer's values are protected under their own key, wrapped by a key-encryption key. Destroying the customer's key makes every copy of those values unreadable, including copies in backups and replicas, without finding and deleting each one.
+
+Retention rules come first: here the marketing email can be erased at once, while the tax ID must be kept until 2031 for anti-money-laundering record keeping. The request erases what it can now and defers the rest; a scheduled job completes it later.
+
+Running services hold resolved keys for `cache.key_ttl_seconds` (300 by default), so an erasure takes effect in them within that time. The example sets 0 so the effect shows at once.
+
+Run it with `crates/pqc-agility-examples/run.sh erasure`; see [how to run the examples](../).
+
+<Tabs syncKey="language">
+<TabItem label="Rust">
+
+<RustExample name="erasure" code={erasure} />
+
+</TabItem>
+</Tabs>

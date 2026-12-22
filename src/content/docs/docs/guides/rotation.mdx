@@ -1,0 +1,25 @@
+---
+title: Key rotation
+description: Move existing values to a new key version, with approval, checks and cutover.
+---
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import RustExample from "../../../../components/RustExample.astro";
+import rotation from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/rotation.rs?raw";
+
+1. The provisioning service adds version 2. New values are protected under it at once; version 1 can still open existing values.
+2. A rotation job is planned and approved by a second person. Nobody can approve their own job.
+3. A worker protects the existing values again under version 2, in batches.
+4. Validation reads every value back: under version 2, signature valid, same plaintext, still found by its blind index.
+5. The checks are recorded and the job cuts over: version 1 is disabled, and a value still under it no longer opens.
+
+The example rotates rows in place, so validation compares the table with itself. The main workflow reads from a replica and writes to a new database, and then validation compares the two copies; the calls are the same, with a different source and target.
+
+Run it with `crates/pqc-agility-examples/run.sh rotation`; see [how to run the examples](../).
+
+<Tabs syncKey="language">
+<TabItem label="Rust">
+
+<RustExample name="rotation" code={rotation} />
+
+</TabItem>
+</Tabs>

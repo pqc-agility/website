@@ -1,0 +1,21 @@
+---
+title: Algorithms without a database
+description: Sign with ML-DSA-65 and encapsulate a key with ML-KEM-768 directly.
+---
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import RustExample from "../../../../components/RustExample.astro";
+import core from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/core.rs?raw";
+
+For applications that keep their own keys, or want one operation without the engine. Keys stay inside the cryptographic provider as handles; only public keys and results leave it. The engine adds what this leaves to you: key versions, policy, formats that record which algorithm protected each value, and rotation.
+
+This example needs no database.
+
+Run it with `cargo run -p pqc-agility-examples --example core`; see [how to run the examples](../).
+
+<Tabs syncKey="language">
+<TabItem label="Rust">
+
+<RustExample name="core" code={core} />
+
+</TabItem>
+</Tabs>

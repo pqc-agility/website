@@ -17,8 +17,9 @@ PQC Agility is a library that encrypts and signs application data with algorithm
 
 1. [Concepts](./concepts/): the ideas you need before the code
 2. [PHP](./php/), [Python](./python/) or [Rust](./rust/)
-3. [Configuration](./configuration/), and what to expect for [performance](./performance/)
-4. [Local environment](./local-environment/): PostgreSQL and OpenBao on your computer
+3. [Guides](./guides/): a complete, tested program for each workflow
+4. [Configuration](./configuration/), and what to expect for [performance](./performance/)
+5. [Local environment](./local-environment/): PostgreSQL and OpenBao on your computer
 
 ## Reference
 

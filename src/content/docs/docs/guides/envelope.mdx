@@ -1,0 +1,21 @@
+---
+title: Public-key envelope
+description: Protect values with a public key, so the writer cannot read them back.
+---
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import RustExample from "../../../../components/RustExample.astro";
+import envelope from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/envelope.rs?raw";
+
+A customer's date of birth, protected for a reader. Each value gets its own data key by X25519MLKEM768 key encapsulation (a post-quantum hybrid), is encrypted with AES-256-CTR, and is signed with ML-DSA-65. Protecting needs only the public key and the signing key; opening needs the private key.
+
+So a writer, such as an ingestion service, can be refused the private key by the secrets store and still protect values. If the writer is broken into, the stored values cannot be read with what it holds. The example runs writer and reader as one service, because the development secrets store is one table.
+
+Run it with `crates/pqc-agility-examples/run.sh envelope`; see [how to run the examples](../).
+
+<Tabs syncKey="language">
+<TabItem label="Rust">
+
+<RustExample name="envelope" code={envelope} />
+
+</TabItem>
+</Tabs>

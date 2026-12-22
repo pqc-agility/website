@@ -1,0 +1,21 @@
+---
+title: Live CBOM
+description: Export which algorithms protect which data, as CycloneDX 1.6.
+---
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import RustExample from "../../../../components/RustExample.astro";
+import cbom from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/cbom.rs?raw";
+
+A cryptography bill of materials (CBOM) lists the cryptographic assets in use. Source-code scanners find the algorithms a program could call. The live CBOM is exported from the key metadata itself, so it lists what is actually configured: each key version, its algorithms, and its status. Feed it to an inventory tool, or compare exports over time during a migration.
+
+By default the export groups keys by purpose and leaves out tenant identifiers.
+
+Run it with `crates/pqc-agility-examples/run.sh cbom`; see [how to run the examples](../).
+
+<Tabs syncKey="language">
+<TabItem label="Rust">
+
+<RustExample name="cbom" code={cbom} />
+
+</TabItem>
+</Tabs>

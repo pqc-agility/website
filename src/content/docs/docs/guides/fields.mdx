@@ -1,0 +1,28 @@
+---
+title: Fields and search
+description: Protect a database field, find the row by its value, and open it.
+---
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import RustExample from "../../../../components/RustExample.astro";
+import fields from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/fields.rs?raw";
+import manualSetup from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/manual_setup.rs?raw";
+
+A customer's email address in PostgreSQL. Setup, done once by the provisioning service: a policy profile for the tenant, a key version, and a field policy. Then the application protects the email before it writes the row, finds the row by email through the blind index, and opens the value it reads back. A value copied to another row is refused, because the row's key is part of what is signed.
+
+Everything starts from one [configuration file](../../configuration/). Each part connects as its own database user, with only the rights it needs: policy administration, provisioning, and the application.
+
+Run it with `crates/pqc-agility-examples/run.sh fields manual_setup`; see [how to run the examples](../).
+
+<Tabs syncKey="language">
+<TabItem label="Rust">
+
+<RustExample name="fields" code={fields} />
+
+### Setup by hand
+
+Without a configuration file: the provider chain, connection pools, secrets store and engine assembled by hand, for applications that need to choose each part. Most applications start from a configuration file instead.
+
+<RustExample name="manual_setup" code={manualSetup} />
+
+</TabItem>
+</Tabs>

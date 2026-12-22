@@ -1,0 +1,20 @@
+---
+// One Rust example program, shown whole, from the pinned pqc-agility-rust submodule; the file is
+// imported by the page (`?raw`), so a renamed or removed file fails the build.
+import { execFileSync } from "node:child_process";
+import { Code } from "@astrojs/starlight/components";
+
+interface Props {
+  name: string; // example name, e.g. "fields"
+  code: string;
+}
+const { name, code } = Astro.props;
+const commit = execFileSync("git", ["-C", "pqc-agility-rust", "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const path = `crates/pqc-agility-examples/examples/${name}.rs`;
+const url = `https://github.com/pqc-agility/pqc-agility-rust/blob/${commit}/${path}`;
+---
+
+<p class="example-source">
+  <a href={url}>{path}</a> at commit <code>{commit.slice(0, 7)}</code>, run in CI against PostgreSQL 19 over TLS.
+</p>
+<Code code={code} lang="rust" title={`${name}.rs`} />

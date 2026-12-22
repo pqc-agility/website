@@ -31,8 +31,4 @@ API reference: [docs.rs/pqc-agility-core](https://docs.rs/pqc-agility-core/0.1.0
 
 ## Working examples
 
-Until a full guide is here, the tests are the best examples:
-
-* [Fields, search and rotation through the engine](https://github.com/pqc-agility/pqc-agility-rust/blob/main/crates/pqc-agility-provider-rustcrypto/tests/engine.rs)
-* [Files](https://github.com/pqc-agility/pqc-agility-rust/blob/main/crates/pqc-agility-provider-rustcrypto/tests/engine_files.rs)
-* [Messages between two organizations](https://github.com/pqc-agility/pqc-agility-rust/blob/main/crates/pqc-agility-provider-rustcrypto/tests/engine_wire.rs)
+The [guides](../guides/) show a complete program for each workflow: fields and search, the public-key envelope, erasure, key rotation, files, messages between organizations, the live CBOM, and the algorithms on their own. CI runs every one of them against PostgreSQL.
