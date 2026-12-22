@@ -56,6 +56,34 @@ With one thread, in milliseconds. The first number is the median; 99% of the ope
 * **The public-key envelope costs speed.** Compared with the shared key, it gave 22 to 29% fewer operations per second with 1 or 4 threads, and 35 to 41% fewer when the CPU was busy with 16 or 64. Choose by who must open or check the data, not by speed alone.
 * **Category 5 costs storage more than speed.** Protecting was as fast as with the category 3 envelope. Opening was 1 to 6% slower with 4 or more threads, because an ML-DSA-87 signature takes longer to verify and each value is larger to read. Each value stores about 1.8 KB more.
 
+## One part of the envelope
+
+The public-key envelope gives two things, and each can be chosen alone. Key encapsulation keeps the writer from reading the data. A digital signature lets others check who wrote it. To see what each costs, we measured them separately.
+
+All four sets encrypt with AES-256-CTR *(symmetric)* and search with an HMAC-SHA512 blind index *(symmetric)*. They differ in the data key and in the authentication:
+
+| Set | Data key | Authentication | Can the writer read the data? | Who can check who wrote it? |
+| :--- | :--- | :--- | :--- | :--- |
+| **Shared key** | One secret key per purpose *(symmetric)* | HMAC-SHA512 message authentication code *(symmetric)* | Yes | Holders of the MAC key, who could also have written it |
+| **Key encapsulation with HMAC** | A new key for each value, by X25519MLKEM768 key encapsulation *(asymmetric, post-quantum hybrid)* | HMAC-SHA512 message authentication code *(symmetric)* | No | Holders of the MAC key, who could also have written it |
+| **Shared key with ML-DSA** | One secret key per purpose *(symmetric)* | ML-DSA-65 digital signature *(asymmetric)* | Yes | Anyone with the public key; only the signer could have written it |
+| **Public-key envelope** | A new key for each value, by X25519MLKEM768 key encapsulation *(asymmetric, post-quantum hybrid)* | ML-DSA-65 digital signature *(asymmetric)* | No | Anyone with the public key; only the signer could have written it |
+
+With key encapsulation and HMAC, the writer holds the reader's public key and also the secret MAC key. It suits a writer the readers trust, such as their own ingestion service.
+
+Operations per second with 16 threads. The shared key and the public-key envelope are in [the first table](#operations-per-second):
+
+| Algorithms | Operation | PostgreSQL 19.0 | MySQL 8.4 | MariaDB 12.3.3 |
+| :--- | :--- | ---: | ---: | ---: |
+| Shared key with ML-DSA | Protect | 9,600 | 10,800 | 10,700 |
+| Shared key with ML-DSA | Open | 23,200 | 23,600 | 22,800 |
+| Key encapsulation with HMAC | Protect | 11,100 | 12,500 | 12,300 |
+| Key encapsulation with HMAC | Open | 22,600 | 22,700 | 22,200 |
+
+* **Protecting:** the signature costs more. Compared with the shared key, adding ML-DSA-65 gave 22 to 28% fewer operations with 16 or 64 threads; adding X25519MLKEM768 key encapsulation gave 12 to 17% fewer.
+* **Opening:** both cost about the same: 25 to 29% fewer with 16 or 64 threads.
+* **Together** they make up the cost of the public-key envelope: 29 to 42% fewer.
+
 ## On Windows
 
 The results above were measured on Linux. On Windows, the post-quantum algorithms are slower. aws-lc, the cryptographic library underneath, includes its optimised code for ML-KEM, ML-DSA and X25519 only on Linux and macOS; on Windows it uses portable C instead.
@@ -106,6 +134,7 @@ What we found:
 * **Not included:** your application's own query that stores or reads the protected value.
 * **Repetitions:** 3 seconds each, three times. The tables show the middle result.
 * **Category 5:** measured on 22 December 2026 with the code of the long run below. The category 3 envelope, measured again in the same session, came within 3% of its results here.
+* **One part of the envelope:** measured on 22 December 2026 with the same code. The shared key and the public-key envelope, measured again in the same session, came within 3% of their results here.
 * **The long run:** 8 hours, 00:14 to 08:15, at a fixed rate well below the most the computer could do.
 
 This is not a comparison of databases: they were not tuned. The [scripts and all results, including the minute-by-minute log of the long run,](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks) are public, so you can run the same test yourself.
