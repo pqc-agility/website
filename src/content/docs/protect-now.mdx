@@ -124,6 +124,23 @@ Certificates prove who you are talking to. They do not protect recorded traffic,
 | Traffic recorded today | Can be decrypted by a future quantum computer | Stays protected unless both ML-KEM and X25519 are broken |
 | Certificates | RSA or ECDSA | The same, unless issued through a P-256 authority |
 
+## Files you send to other people
+
+TLS protects a file only on its way to the next server. Once it is attached to an email or uploaded to a shared folder, it sits on servers you do not control, readable by whoever runs them, and any hop with a classical key exchange can be recorded and decrypted later.
+
+Encrypt the file before you send it, with a post-quantum key that belongs to the recipient:
+
+1. The recipient creates a key pair and sends you the public key.
+2. You confirm the key is really theirs, for example by comparing its fingerprint on a call.
+3. You encrypt the file to that key. Only the recipient can open it, and any change to the file makes opening fail.
+
+Encryption does not prove who sent the file: anyone with the recipient's public key can encrypt a different one. When that matters, also sign the file, and let the recipient confirm your public key the same way.
+
+Two tools that do this today:
+
+- [age](https://github.com/FiloSottile/age) 1.3.0 or later. The recipient runs `age-keygen -pq` (plain `age-keygen` from 1.4.0) and shares the public key, which starts with `age1pq1`. age does not sign, so use a signing tool alongside it.
+- OpenPGP with [RFC 9980](https://www.rfc-editor.org/rfc/rfc9980) keys, for example [Sequoia `sq`](https://sequoia-pgp.org/) 1.4.0 or later, built with its OpenSSL or RustCrypto backend (the default Nettle backend has no post-quantum keys). It encrypts and signs in one step, both post-quantum. Check that the recipient's tool supports RFC 9980 keys.
+
 ## What this does not cover
 
 These measures protect data while it travels. They do nothing for data at its destination: a stolen database password, an administrator with access, a copied export or a log file. That is what [Stay Protected](../stay-protected/) adds.
