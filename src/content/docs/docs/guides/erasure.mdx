@@ -5,6 +5,8 @@ description: Erase a person's data by destroying their key, after retention rule
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Example from "../../../../components/Example.astro";
 import erasure from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/erasure.rs?raw";
+import py from "../../../../../pqc-agility-python/examples/erasure.py?raw";
+import php from "../../../../../pqc-agility-php/examples/erasure.php?raw";
 
 Each customer's values are protected under their own key, wrapped by a key-encryption key. Destroying the customer's key makes every copy of those values unreadable, including copies in backups and replicas, without finding and deleting each one.
 
@@ -22,12 +24,16 @@ Run it with `crates/pqc-agility-examples/run.sh erasure` in the [Rust repository
 </TabItem>
 <TabItem label="Python">
 
-Not yet in Python: the operations are not in the library's C interface yet. See the Rust tab.
+Run it with `examples/run.sh erasure` in the [Python repository](https://github.com/pqc-agility/pqc-agility-python). It needs a native library released after 0.1.0-beta.4, or one built from the repository's pinned Rust core.
+
+<Example lang="python" name="erasure" code={py} />
 
 </TabItem>
 <TabItem label="PHP">
 
-Not yet in PHP: the operations are not in the library's C interface yet. See the Rust tab.
+Run it with `examples/run.sh erasure` in the [PHP repository](https://github.com/pqc-agility/pqc-agility-php). It needs a native library released after 0.1.0-beta.4, or one built from the repository's pinned Rust core.
+
+<Example lang="php" name="erasure" code={php} />
 
 </TabItem>
 </Tabs>

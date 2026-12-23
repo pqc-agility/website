@@ -5,6 +5,8 @@ description: Move existing values to a new key version, with approval, checks an
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Example from "../../../../components/Example.astro";
 import rotation from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/rotation.rs?raw";
+import py from "../../../../../pqc-agility-python/examples/rotation.py?raw";
+import php from "../../../../../pqc-agility-php/examples/rotation.php?raw";
 
 1. The provisioning service adds version 2. New values are protected under it at once; version 1 can still open existing values.
 2. A rotation job is planned and approved by a second person. Nobody can approve their own job.
@@ -24,12 +26,16 @@ Run it with `crates/pqc-agility-examples/run.sh rotation` in the [Rust repositor
 </TabItem>
 <TabItem label="Python">
 
-Not yet in Python: the operations are not in the library's C interface yet. See the Rust tab.
+Run it with `examples/run.sh rotation` in the [Python repository](https://github.com/pqc-agility/pqc-agility-python). The application writes its own rows, so the example uses psycopg (`pip install -r requirements-examples.txt`). It needs a native library released after 0.1.0-beta.4, or one built from the repository's pinned Rust core.
+
+<Example lang="python" name="rotation" code={py} />
 
 </TabItem>
 <TabItem label="PHP">
 
-Not yet in PHP: the operations are not in the library's C interface yet. See the Rust tab.
+Run it with `examples/run.sh rotation` in the [PHP repository](https://github.com/pqc-agility/pqc-agility-php). The application writes its own rows, so the example uses PDO with the `pdo_pgsql` extension. It needs a native library released after 0.1.0-beta.4, or one built from the repository's pinned Rust core.
+
+<Example lang="php" name="rotation" code={php} />
 
 </TabItem>
 </Tabs>
