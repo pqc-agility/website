@@ -14,6 +14,8 @@ import php from "../../../../../pqc-agility-php/examples/rotation.php?raw";
 4. Validation reads every value back: under version 2, signature valid, same plaintext, still found by its blind index.
 5. The checks are recorded and the job cuts over: version 1 is disabled, and a value still under it no longer opens.
 
+**After a policy change.** When a tenant moves to another profile, or a new policy pack disables an algorithm, existing key versions keep working, for new values too, until a rotation replaces them. Run the policy evaluation (`evaluate_policy`, `evaluatePolicy` in PHP, under the policy administration role) after each change: it proposes a transition for every key version the profile no longer allows, and a new key version uses only algorithms the profile enables. Then rotate as below.
+
 The example rotates rows in place, so validation compares the table with itself. The main workflow reads from a replica and writes to a new database, and then validation compares the two copies; the calls are the same, with a different source and target.
 
 <Tabs syncKey="language">
