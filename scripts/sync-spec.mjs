@@ -7,7 +7,15 @@ const pack = JSON.parse(readFileSync(`${packs}/${version}/pack.json`, "utf8"));
 const publication = Object.fromEntries(pack.publications.map((p) => [p.short_ref, p]));
 const authority = Object.fromEntries(pack.authorities.map((a) => [a.short_name, a]));
 
+// Only current facts, as in the library: a milestone or publication named by another entry's
+// `supersedes` has been replaced, and superseded or withdrawn publications no longer apply.
+const replaced = (list) => new Set(list.map((x) => x.supersedes).filter(Boolean));
+const replacedMilestones = replaced(pack.milestones);
+const replacedPublications = replaced(pack.publications);
+const live = (p) => !replacedPublications.has(p.short_ref) && !["superseded", "withdrawn"].includes(p.lifecycle_status);
+
 const milestones = pack.milestones
+  .filter((m) => !replacedMilestones.has(m.key) && live(publication[m.publication]))
   .map((m) => {
     const p = publication[m.publication];
     const a = authority[p.authority];
