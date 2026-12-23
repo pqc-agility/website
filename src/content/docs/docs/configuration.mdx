@@ -36,10 +36,13 @@ With `"env_prefix": "PQCA_DB"`, the PostgreSQL connection reads:
 | `PQCA_DB_USER`, `PQCA_DB_PASSWORD` | Not needed with short-lived users from Vault or OpenBao |
 | `PQCA_DB_CA_FILE` | The certificate authority to trust |
 | `PQCA_DB_REQUIRE_TLS` | On by default. Production refuses `false` |
+| `PQCA_DB_TLS_MIN_VERSION` | `1.3` or `1.2`. Production uses TLS 1.3 unless this is set to `1.2` |
 | `PQCA_DB_POOL_MAX` | Most connections one open `Engine` may use. Default 10 |
 | `PQCA_DB_TIMEOUT_MS` | Longest wait for the database, in milliseconds. Default 5000 |
 
 MySQL and MariaDB read the same variables.
+
+**TLS 1.3 in production.** Only TLS 1.3 has the post-quantum hybrid key exchange (X25519MLKEM768). Over TLS 1.2 the key exchange is classical, so traffic recorded today could be decrypted later. From the release after `0.1.0-beta.4`, the production profile connects with TLS 1.3 only, to the database and to Vault or OpenBao (`<prefix>_TLS_MIN_VERSION` of each). If a server cannot do TLS 1.3, set `1.2` for that connection and plan its upgrade. PostgreSQL, MySQL 8.4, MariaDB, and OpenBao all support TLS 1.3.
 
 ## Connections and pooling
 
