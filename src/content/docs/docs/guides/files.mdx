@@ -10,6 +10,8 @@ import php from "../../../../../pqc-agility-php/examples/files.php?raw";
 
 A protected file is split into chunks (1 MiB by default), each encrypted with AES-256-CTR, and signed once over the list of chunk hashes. Protecting holds at most two chunks in memory, so files of any size stream through. Opening checks the signature before anything else. A range read fetches and checks only the chunks it covers, which suits object storage such as S3. A changed byte is refused.
 
+**Open into a temporary file.** Each chunk is checked before its plaintext is written, so a file changed near its end stops with an error after the chunks before it were written. Open into a temporary file, and rename it to its final name only when opening completes; delete it on an error.
+
 <Tabs syncKey="language">
 <TabItem label="Rust">
 
