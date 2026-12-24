@@ -107,7 +107,7 @@ An algorithm that one provider lacks is routed to the next provider in the chain
 | Binding | Status | Notes |
 | :--- | :--- | :--- |
 | Python | Supported | Platforms and versions in the [Python guide](/docs/python/). |
-| PHP | Supported | PHP 8.3 to 8.6, 64-bit. Preloading is not available on Windows (a PHP limitation). RoadRunner and AMPHP are not tested. See the [PHP guide](/docs/php/). |
+| PHP | Supported | PHP 8.3 to 8.6, 64-bit. Preloading is not available on Windows (a PHP limitation). Tested in CI with PHP-FPM, Workerman, Swoole, FrankenPHP and AMPHP (`Engine` in amphp/parallel workers); RoadRunner is not tested. See the [PHP guide](/docs/php/). |
 
 ## 8. Emulators used in tests
 
