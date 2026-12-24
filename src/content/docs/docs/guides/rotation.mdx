@@ -16,6 +16,8 @@ import php from "../../../../../pqc-agility-php/examples/rotation.php?raw";
 
 **After a policy change.** When a tenant moves to another profile, or a new policy pack disables an algorithm, existing key versions keep working, for new values too, until a rotation replaces them. Run the policy evaluation (`evaluate_policy`, `evaluatePolicy` in PHP, under the policy administration role) after each change: it proposes a transition for every key version the profile no longer allows, and a new key version uses only algorithms the profile enables. Then rotate as below.
 
+**Close the transition afterwards.** A cut-over does not close the transition actions that named the old key version: they stay open, so your list shows what was decided and by whom. Mark each one done (`set_action_state` with the state `done` and a reason, under the policy administration role). Today this call is in the Rust store crates (`pqc-agility-store-postgres`, `pqc-agility-store-mysql`) only, not yet in `Provisioning`, Python or PHP.
+
 The example rotates rows in place, so validation compares the table with itself. The main workflow reads from a replica and writes to a new database, and then validation compares the two copies; the calls are the same, with a different source and target.
 
 <Tabs syncKey="language">

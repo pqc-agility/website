@@ -203,6 +203,29 @@ What we found:
 * **Memory did not leak.** Memory rose in the first hours and then levelled off. With MySQL and MariaDB, it went up and down. To be sure, we traced every allocation in a separate run with PostgreSQL, ending the connections every minute. Of 138 million allocations, the only ones not freed were 16.7 KB of data for threads still running when the program ended. The rise is memory that the Linux C library keeps for reuse after reconnections.
 * **Open files and threads stayed level.**
 
+## When something fails
+
+A library that protects data must fail safely: never a wrong value, a clear reason, no endless wait, and recovery without a restart. On 24 December 2026 we kept an `Engine` busy (8 threads, 320 rounds a second, every result checked) while we broke the database, OpenBao and the network in between, with a timeout of 2 seconds.
+
+| What failed | PostgreSQL 19.0 | MySQL 8.4 and MariaDB 12.3.3 |
+| :--- | :--- | :--- |
+| The database froze for 15 s | Failed calls ended within 3.1 s; back 1 s after it answered again | Within 2.0 s; back at once |
+| All connections reset | Failed at once; back after 1 s | The same |
+| The database unreachable for 10 s | Failed at once; back at once | Failed at once; back after 1 s |
+| Connections held without an answer for 15 s | Within 3.1 s; back after 1 s | Within 2.0 s; back after 1 s |
+| The database restarted, at a new address | Back 2 s after the restart | Back 2 to 3 s after the restart |
+
+* **No wrong value** in 366,351 checked rounds, including values protected earlier and opened again.
+* **Every failure had a reason** your application can act on: `store_unavailable` (try again shortly), `store_busy` (the pool was full while the database did not answer), `store_refused` (a configuration or permission problem: do not repeat). None looked like tampering or a wrong key.
+* **No call waited** much past its timeout, and **no restart was needed** to recover.
+* **A key rotation under faults** worked: every step of rotating 200 values failed cleanly while the database was cut off or cut in the middle of a call, and worked when repeated. Afterwards every value opened under the new key and was found by search, and the audit chain matched signed checkpoints from before and after.
+* **Distance costs time, not correctness.** With 10 ms added to each round trip, a round (protect, search and two opens) took about 70 ms with PostgreSQL and 120 ms with MySQL and MariaDB, which need more round trips. No errors.
+* **Python and PHP** pass these errors on as `PqcaError` and `PqcaException` with the same reasons, within the same times.
+
+**Keys in OpenBao.** With the key cache on (300 seconds, the default), the engine went on without a single error while OpenBao was frozen, cut off, 50 ms away or sealed: it used its cached keys. Calls failed only after the keys had expired during a long OpenBao restart, and worked again 1 second after OpenBao was unsealed. With the cache off, each failing call ended within 6.5 seconds (the client tries 3 times), and a revoked token gave `store_refused` at once.
+
+So: **keep the key cache on**, **retry once after `store_unavailable`**, and see [what to set](../configuration/#when-something-fails). [The scripts and every second of these runs](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks) are public.
+
 ## How we measured
 
 * **Computer:** AMD Ryzen 7 250 (8 cores), Windows 11. The databases and the test ran in Linux containers that shared 8 virtual CPUs. Other programs there used about 5% of the CPU.
@@ -213,6 +236,7 @@ What we found:
 * **Category 5:** measured on 22 December 2026 with the code of the long run below. The category 3 envelope, measured again in the same session, came within 3% of its results here.
 * **One part of the envelope:** measured on 22 December 2026 with the same code. The shared key and the public-key envelope, measured again in the same session, came within 3% of their results here.
 * **The long run:** 8 hours, 00:14 to 08:15, at a fixed rate well below the most the computer could do.
+* **When something fails:** the faults came from [Toxiproxy](https://github.com/Shopify/toxiproxy) 2.12.0 between the library and each server, and from freezing and restarting their containers. Restarts were measured with the library connecting directly, because Toxiproxy itself held up new connections after a restart.
 * **`0.1.0-beta.5`:** 24 December 2026, the same computer, library code of commit `fbafb04` (`0.1.0-beta.5` and one later addition these operations do not use). Databases allowed 600 connections. Python 3.14.11 with cffi 2.0.0, PHP 8.6.1.
 
 This is not a comparison of databases: they were not tuned. The [scripts and all results, including the minute-by-minute log of the long run,](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks) are public, so you can run the same test yourself. So are those of [Python](https://github.com/pqc-agility/pqc-agility-python/tree/main/benchmarks) and [PHP](https://github.com/pqc-agility/pqc-agility-php/tree/main/benchmarks), with the PHP servers' load test.

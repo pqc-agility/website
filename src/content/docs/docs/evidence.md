@@ -45,6 +45,7 @@ What this page is not: there has been no external audit or certification yet. Th
 | Python and PHP add little | [Python and PHP](../performance/#python-and-php), compared with Rust on the same machine | 24 December 2026 |
 | It works inside PHP servers under load | [PHP servers under load](../performance/#php-servers-under-load): Swoole, Workerman, AMPHP, FrankenPHP and PHP-FPM | 24 December 2026 |
 | It stays correct for hours and recovers from database restarts | [Eight hours without a break](../performance/#eight-hours-without-a-break), with every connection cut every 30 minutes; 30 minutes of Python and PHP | 22 and 24 December 2026 |
+| It fails safely: no wrong value, a reason for every failure, no endless wait, recovery without a restart | [When something fails](../performance/#when-something-fails): the database, OpenBao and the network frozen, reset, cut off, delayed and restarted under load; a key rotation with every step under faults; Python and PHP | 24 December 2026 |
 
 The scripts: [Rust](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks), [Python](https://github.com/pqc-agility/pqc-agility-python/tree/main/benchmarks), [PHP](https://github.com/pqc-agility/pqc-agility-php/tree/main/benchmarks). Each records the versions it used.
 
@@ -54,5 +55,6 @@ We list these so you can plan around them:
 
 * **No external audit or certification.** All checks above are our own.
 * **MySQL and MariaDB:** their standard images offer no post-quantum key exchange for TLS. See the [support matrix](../backend-support/).
-* **Not yet measured:** RoadRunner; restarts of OpenBao or a network split during writes and rotation; databases on another server across a real network.
+* **Not yet measured:** RoadRunner; databases on another server across a real network (we added delay to a local one); a failover of a database cluster (we restarted single servers).
+* **Known, with fixes planned:** with the key cache off, each call reads its keys twice; transition actions can be closed only from Rust. See [the benchmark notes](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks) and the [rotation guide](../guides/rotation/).
 * **Python** is not yet on PyPI; install it from the repository.

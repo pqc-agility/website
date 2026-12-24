@@ -96,7 +96,7 @@ Keep the result below the limit of the database (`max_connections`), with room f
 * **Choose the timeout for the network.** `PQCA_DB_TIMEOUT_MS` limits connecting, waiting for a free connection, and waiting for each answer. One call can make several queries, so it can take longer than the timeout.
 
   **Update to `0.1.0-beta.4` or later.** Our stress tests showed that earlier versions can wait much longer when the database is slow or stops answering.
-* **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data.
+* **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data. See [When something fails](#when-something-fails).
 
 ### PgBouncer and ProxySQL
 
@@ -128,5 +128,55 @@ We tested both on 21 December 2026, with TLS on both sides and 64 clients at onc
 * **Retry once after an error.** When the database restarts behind a pooler, a call can fail, because the library sees only the pooler.
 
 We have not tested ProxySQL with MariaDB.
+
+## When something fails
+
+A call that cannot finish fails with a reason code and returns nothing unprotected. These are the reasons a database, Vault, OpenBao or AWS outage gives, and what to do:
+
+| Reason | Means | What to do |
+| :--- | :--- | :--- |
+| `store_unavailable` | The server did not answer in time, or the connection broke | Repeat once after a short pause, such as 200 ms; the library opens a new connection by itself. If it fails again, report it and alert |
+| `store_busy` | Every connection of the pool was in use for the whole timeout, or the database reported a lock wait or too many connections | Repeat later, or give the work to a queue. If it happens under normal load, raise `<prefix>_POOL_MAX` within the database's limit |
+| `store_conflict` | Another writer got there first: a duplicate, a deadlock, a record changed since it was read | Repeat the operation now |
+| `store_refused` | The server refused the request: a wrong password or token, a missing right, a locked account, a wrong path | Fix the configuration and alert. Repeating does not help |
+| `store_data_invalid` | Stored data the library cannot read: a malformed row, missing key material | Treat it as an integrity alert |
+
+**How long a failing call takes.** With the database, a call ends within `<prefix>_TIMEOUT_MS` plus about 1 second (in our tests, 3.1 s with a timeout of 2 s), because waiting for a free connection, connecting and each answer each have that limit. With Vault, OpenBao or AWS, each request is tried up to `<prefix>_RETRIES` + 1 times: at most about (retries + 1) × timeout, 15 s with the defaults. One call can make several requests when it is not served from the key cache.
+
+**Keep the key cache on.** Keys stay in memory for `cache.key_ttl_seconds` (300 by default). In [our tests](../performance/#when-something-fails), an engine went on without errors while OpenBao was frozen, unreachable or sealed, until its cached keys expired. With the cache off, every call needs OpenBao.
+
+**Retry once, then report.** Recovery needs no restart of your application: in our tests, calls worked again within 1 to 3 seconds after the database or OpenBao was back. After a connection breaks, each connection still waiting in the pool can fail once on its next use, so the first calls after a short outage may fail even though the server is back; the repeat works.
+
+**After a failover to a new address,** the library connects to the new address as soon as the name it connects to points there. If a proxy, pooler or load balancer sits in between, recovery takes as long as it takes to follow: keep the DNS time to live of the database's name short, and check how your proxy resolves it. In our tests the test proxy itself held up new connections for up to 2 minutes after a restart.
+
+## Outbound connections
+
+Everything the library connects to, so you can open exactly these in your firewall and know how long each can wait. `<prefix>` is the `env_prefix` you configure for that connection.
+
+| Connects to | Used for | Protocol | Time limit | Repeats on its own |
+| :--- | :--- | :--- | :--- | :--- |
+| PostgreSQL | Key metadata, policies, audit log; the development secret store | PostgreSQL protocol over TLS | `<prefix>_TIMEOUT_MS`, default 5 s, for connecting, waiting for a free connection, and each answer | None. MySQL and MariaDB: a deadlock is repeated up to 3 times |
+| MySQL or MariaDB | The same | MySQL protocol over TLS | The same | The same |
+| Vault or OpenBao | Keys (KV version 2), key wrapping (Transit), short-lived database users, audit checkpoint signing | HTTPS | `<prefix>_TIMEOUT_MS`, default 5 s per request | `<prefix>_RETRIES`, default 2, after a network failure or a server error (5xx), 0.1 and 0.2 s apart. At most about 15 s with the defaults |
+| AWS: KMS, Secrets Manager, STS | Key wrapping, keys, checkpoint signing | HTTPS, Signature Version 4 | `<prefix>_TIMEOUT_MS`, default 5 s per request | `<prefix>_RETRIES`, default 2, also after throttling |
+| S3 or an S3-compatible store | Reading `FILE:v1` objects in ranges | HTTPS, TLS 1.3 only by default | 10 s per request | 2, after a network failure or a server error |
+
+The library opens no other connections: no telemetry, no update checks, and no certificate revocation lookups. Vault, OpenBao and AWS are contacted only when your configuration names them.
+
+## Harden the database accounts
+
+The [reference schema](https://github.com/pqc-agility/spec/tree/main/schema) creates roles with only the rights each part needs. A few server settings are outside it:
+
+* **Temporary tables on PostgreSQL.** By default every user may create temporary tables. The library never does, so you can take that right away:
+
+  ```sql
+  REVOKE TEMPORARY ON DATABASE pqca FROM PUBLIC;
+  ```
+
+* **Password guessing.** Limit who can reach the database port first: firewall rules or security groups, and TLS everywhere. Short-lived database users from Vault or OpenBao (supported) make a guessed password worth little. If you also lock accounts after failed logins, keep the lock short: an attacker who knows a user name could otherwise lock your application out.
+  * MySQL 8.4: `ALTER USER 'your_runtime_user'@'%' FAILED_LOGIN_ATTEMPTS 5 PASSWORD_LOCK_TIME 1;` locks the account for one day after 5 failures in a row.
+  * MariaDB: the server setting `max_password_errors` blocks an account after that many failures, until an administrator runs `FLUSH PRIVILEGES`.
+  * PostgreSQL has no lockout of its own. The `auth_delay` module slows down each failed login.
+* **The development key store and logging.** With `secrets.kind` `dev_database`, keys are stored in the database itself, so a server that logs every statement (`log_statement = 'all'` on PostgreSQL, `general_log` on MySQL and MariaDB) writes them into its log. Use the development store only with test data. The production profile refuses it.
 
 The [schema](../../schemas/deployment-config-v1.schema.json) lists every option.
