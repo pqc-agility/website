@@ -37,6 +37,7 @@ export default defineConfig({
             { slug: "docs/python" },
             { slug: "docs/rust" },
             { slug: "docs/configuration" },
+            { slug: "docs/backend-support" },
             { slug: "docs/performance" },
             { slug: "docs/local-environment" },
           ],

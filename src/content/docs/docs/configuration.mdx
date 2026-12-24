@@ -25,6 +25,28 @@ The production example shows the whole specification. Parts of it, such as `"io"
 | `database` | Where keys and policies are recorded. `env_prefix` names the environment variables |
 | `secrets` | Where key material is stored, for example `vault_kv` for Vault or OpenBao |
 | `key_wrapping` | Where the keys that protect per-person keys are held |
+| `subject_values` | `accept_v1`: whether per-person values written before the key commitment still open (default `true`; see [Erasure](../guides/erasure/#each-value-is-tied-to-its-key)) |
+| `audit_checkpoints` | The key that signs audit checkpoints, and the public keys the checker trusts (see [below](#signed-audit-checkpoints)) |
+
+Which backends support each setting: [Backend support](../backend-support/).
+
+## Signed audit checkpoints
+
+Every key change is recorded in an audit log, and each entry includes the hash of the one before it. Changing an old entry breaks the chain. But someone who can write to the database could change an entry and then recompute every hash after it. A **signed checkpoint** stops that: it records where the chain stood, signed with ML-DSA-65 by a key the database cannot use. A rebuilt chain no longer matches it.
+
+```json
+"audit_checkpoints": {
+  "signer": { "kind": "aws_kms", "env_prefix": "PQCA_KMS", "key": "alias/pqca-audit-checkpoints" },
+  "trusted_keys": { "arn:aws:kms:eu-west-2:111122223333:key/...": "<base64 public key>" }
+}
+```
+
+* **Signer:** `aws_kms` (a key with key spec `ML_DSA_65`), `vault_transit` (OpenBao 2.7.0 or later, key type `mldsa-65`), or `key_file` (a file from `generate_checkpoint_key`; the private key is then in your process's memory, so prefer a key service in production). HashiCorp Vault offers ML-DSA only in Vault Enterprise, which this signer does not support. Details in [Backend support](../backend-support/#5-signed-audit-checkpoint-signers-audit_checkpointssigner).
+* **Who writes them:** the policy administration database user. The provisioning and runtime users cannot.
+* **How often:** after each batch of key changes, and on a schedule, for example daily.
+* **Keep a copy outside the database.** Someone with write access could delete the stored checkpoint rows, so the check is only as strong as the copies they cannot reach: a write-once storage bucket, a ticket, or a log service. Pass those copies to the check (`verify_audit_chain_with`).
+* **Trusted keys come from configuration, never from the database.** A checkpoint signed by a key that is not listed fails the check, so when you change the signing key, keep the old public key in `trusted_keys` for as long as its checkpoints are checked.
+* **What it does not cover:** changes made after the last checkpoint, until the next one; and events that were never written to the log.
 
 ## Environment variables
 
