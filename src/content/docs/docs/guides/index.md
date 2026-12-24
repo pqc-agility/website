@@ -45,4 +45,4 @@ The database and its network are removed when the script ends. The example "Algo
 Each repository has `examples/run.sh`, which starts PostgreSQL 19 with TLS in a container, runs each example as its own database user, and removes the container. You need Docker or nerdctl.
 
 * Python: the package is not on PyPI yet. [Build it from source](../python/), then run `PQCA_LIBRARY=rust/target/debug/libpqc_agility.so examples/run.sh` in the repository.
-* PHP: run `composer install` and `vendor/bin/pqca-install` in the repository (`0.1.0-beta.4`, the version on Packagist), then `examples/run.sh`.
+* PHP: run `composer install` and `vendor/bin/pqca-install` in the repository (`0.1.0-beta.5`, the version on Packagist), then `examples/run.sh`.

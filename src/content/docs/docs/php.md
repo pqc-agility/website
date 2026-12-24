@@ -4,7 +4,7 @@ description: Install PQC Agility for PHP with Composer and run a first example.
 ---
 
 :::note
-Version `0.1.0-beta.4` is on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility). It is a beta: good for evaluation and prototypes, not for production data yet.
+Version `0.1.0-beta.5` is on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility). It is a beta: good for evaluation and prototypes, not for production data yet.
 :::
 
 ## What you need
