@@ -88,12 +88,14 @@ These servers keep PHP running between requests. Open one `Engine` or `Core` in 
 | :--- | :--- | :--- |
 | Workerman | In `onWorkerStart` | Command-line PHP allows FFI, so no preloading is needed |
 | Swoole | `Core` in `workerStart`, `Engine` in task workers | An `Engine` waits for the database, which would stop the other coroutines of a normal worker |
-| AMPHP (Revolt event loop) | `Core` in each server process, `Engine` in amphp/parallel workers | An `Engine` waits for the database, and a PHP FFI call does not give the event loop back meanwhile, so on the event loop it would hold up every other request |
+| AMPHP (Revolt event loop) | `Core` in each server process, `Engine` in amphp/parallel workers | An `Engine` waits for the database, and a PHP FFI call does not give the event loop back meanwhile, so on the event loop it would hold up every other request. Turn on `TCP_NODELAY` (`withTcpNoDelay()` on the `BindContext`), or each answer on a kept-alive connection can wait about 40 ms. Behind a proxy, raise `connectionLimitPerIp` (10 by default): every request then comes from the proxy's address |
 | FrankenPHP, worker mode | Before the request loop of the worker script | Preload the package, as above |
 
 An object opened before the server starts its workers is refused there with the reason `forked`.
 
 We test each of them with 2,000 requests, 16 at a time, and then with 1,200 requests that use PostgreSQL while it ends idle connections. For AMPHP we also check that the event loop keeps answering while every worker is busy for two seconds. [The test servers](https://github.com/pqc-agility/pqc-agility-php/tree/main/tests/servers) are short examples to start from.
+
+How many requests a second each of them answers with the database, and how php-fpm compares: [PHP servers under load](../performance/#php-servers-under-load).
 
 RoadRunner is not tested yet.
 

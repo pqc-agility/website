@@ -1,9 +1,11 @@
 ---
 title: Performance
-description: How fast PQC Agility protects, opens and searches fields with PostgreSQL, MySQL and MariaDB, how it held up over 8 hours, and how we measured it.
+description: How fast PQC Agility protects, opens and searches fields with PostgreSQL, MySQL and MariaDB, from Rust, Python and PHP, inside PHP servers, with keys in OpenBao, over hours and under memory checks, and how we measured it.
 ---
 
-How fast is the library when it protects, opens and searches a field? We measured version `0.1.0-beta.4` on 21 December 2026, on a laptop. Use these numbers to plan, then measure with your own servers.
+How fast is the library when it protects, opens and searches a field? How far does it scale, what do Python and PHP add, and does memory stay level? We measured versions `0.1.0-beta.4` (21 and 22 December 2026) and `0.1.0-beta.5` (24 December 2026) on a laptop. Use these numbers to plan, then measure with your own servers: every script is public.
+
+The tables of operations, times and algorithms below are from `0.1.0-beta.4`; the sections from [How far it scales](#how-far-it-scales) on are from `0.1.0-beta.5`.
 
 ## Three sets of algorithms
 
@@ -55,6 +57,81 @@ With one thread, in milliseconds. The first number is the median; 99% of the ope
 * **More threads help only while the CPU has room.** With 64 threads, the results were lower than with 16.
 * **The public-key envelope costs speed.** Compared with the shared key, it gave 22 to 29% fewer operations per second with 1 or 4 threads, and 35 to 41% fewer when the CPU was busy with 16 or 64. Choose by who must open or check the data, not by speed alone.
 * **Category 5 costs storage more than speed.** Protecting was as fast as with the category 3 envelope. Opening was 1 to 6% slower with 4 or more threads, because an ML-DSA-87 signature takes longer to verify and each value is larger to read. Each value stores about 1.8 KB more.
+
+## How far it scales
+
+With `0.1.0-beta.5`, we went on to 128 and 256 threads, with one database connection each, the shared key and the public-key envelope.
+
+* **The most at 16 threads**, with all three databases: about 30,000 opens and 12,000 to 15,000 protects a second with the shared key; about 18,500 opens and 8,000 to 9,500 protects with the public-key envelope.
+* **No errors up to 256 threads**, and 75 to 100% of that throughput. But calls wait: 99% of them took under 1 to 5 ms with 16 threads, and up to 30 to 240 ms with 256.
+* **What it means for you:** on this 8-core computer, more than about 4 calls at a time per core only made calls queue. A larger server moves that point. Size pools and workers to your cores, not to your peak number of users.
+* **No slower than `0.1.0-beta.4`**, at the same thread counts: within 3% with all three databases. (PostgreSQL first measured 6% lower; measured again with nothing else running on the computer, it came within 2%.)
+
+## The first call, and post-quantum TLS
+
+A new `Engine` has no connection and no keys in memory. Its first call connects over TLS and reads its key. That is what PHP-FPM pays on every request. The median, and the time 99% of first calls stayed under, in milliseconds:
+
+| Database | Shared key | Public-key envelope |
+| :--- | ---: | ---: |
+| PostgreSQL 19.0, TLS key exchange X25519MLKEM768 *(post-quantum hybrid)* | 18.9 / 27.0 | 24.4 / 34.0 |
+| PostgreSQL 19.0, TLS key exchange X25519 only *(classical)* | 18.4 / 26.1 | 23.8 / 32.1 |
+| MySQL 8.4 | 10.4 / 17.5 | 14.6 / 19.7 |
+| MariaDB 12.3.3 | 12.1 / 18.5 | 16.0 / 22.5 |
+| PostgreSQL 19.0, keys in OpenBao 2.7.3 | 25.0 / 32.8 | 32.4 / 42.1 |
+
+* **Post-quantum key exchange costs no measurable time:** 0.5 ms more, within the variation. Turn it on ([Protect Now](../../protect-now/)).
+* MySQL and MariaDB connect faster here, but their standard images offer no post-quantum key exchange at all ([support matrix](../backend-support/)).
+* **Keep the engine open** where your server allows it: after the first call, an open takes well under 1 ms.
+
+## Keys in OpenBao
+
+With the keys in OpenBao 2.7.3 (KV version 2, over TLS) instead of the database, and PostgreSQL 19.0 for the data:
+
+* **With the key cache** (300 seconds, the default): as fast as with the keys in the database, within 2 to 6%, from 1 to 64 threads.
+* **Without it** (`cache.key_ttl_seconds` 0, every call reads its keys): about 12 ms a call with the shared key and 16 ms with the envelope, and no more than about 500 calls a second with any number of threads.
+* **Keep the cache on.** A shorter time, such as 30 seconds, still saves almost every read, and a revoked key stops being used sooner.
+
+## Python and PHP
+
+The same operations, databases and computer, through the Python package (3.14, cffi) and the PHP package (8.6, FFI). Compared with Rust:
+
+| Workers | PHP, processes | Python, processes | Python, threads in one process |
+| :--- | :--- | :--- | :--- |
+| 1 to 4 | 0 to 14% fewer operations | 4 to 15% fewer | 1 to 22% fewer |
+| 16 to 64 | 4 to 20% fewer | 4 to 36% fewer | 16 to 75% fewer |
+| Memory per worker | 19 to 28 MB | 26 to 32 MB | 25 to 47 MB in all |
+
+* **The bindings add little.** Their own work per call (the request and the answer) shows only when every CPU is busy.
+* **In Python, scale with processes** (Gunicorn or uWSGI workers). Python runs one thread at a time, so threads sharing an engine level off at about 6,000 to 9,000 operations a second. Up to about 4 threads they do as well as processes.
+* **30 minutes, both at once:** 8 Python and 8 PHP processes against one PostgreSQL, each at 60 rounds a second (protect, search, open, checked). 1,684,366 correct rounds, no errors, and memory level from the first minute to the last: 25 MB per Python process, 19 MB per PHP process.
+
+## PHP servers under load
+
+The PHP package inside five servers, each with 4 workers. Every request protects a field and opens it again with PostgreSQL over TLS. A load generator kept 10 to 500 connections busy, 15 seconds at each level, three times.
+
+| Server | Requests a second, 10 connections | Median / 99% ms | Requests a second, 500 connections | Memory of the server |
+| :--- | ---: | ---: | ---: | ---: |
+| Swoole 6.3 | 2,727 | 3.3 / 8.1 | 2,778 | 240 to 253 MB |
+| Workerman 5.2 | 2,507 | 3.2 / 10.5 | 2,654 | 114 MB |
+| AMPHP 3.4 | 2,576 | 3.5 / 10.3 | 2,478 | 377 to 404 MB |
+| FrankenPHP 1.14, worker mode | 1,779 | 5.4 / 9.6 | 2,242 | 104 to 158 MB |
+| PHP-FPM with nginx | 155 | 66 / 89 | 153 | 123 to 126 MB |
+
+* **No errors and no wrong values** at any level, in 75 measurements.
+* **Keep the `Engine` open: 15 to 18 times the throughput.** Servers that keep PHP running answered 2,200 to 2,800 requests a second. PHP-FPM, which connects over TLS and reads the key on every request, about 150. If you stay on PHP-FPM, keep the database close and the requests that protect or open data few.
+* **The four long-running servers do about the same**, because the work is the library's and the database's. More workers and CPUs raise the ceiling; past it, requests wait in line (a median of 180 to 220 ms at 500 connections) rather than fail.
+* **AMPHP needs two settings:** `withTcpNoDelay()`, or each answer on a kept-alive connection can wait about 40 ms (215 requests a second instead of 2,372), and a higher `connectionLimitPerIp` behind a proxy. See [PHP](../php/#workerman-swoole-amphp-and-frankenphp).
+
+Versions: PHP 8.6.1 (Swoole: 8.5.14), Swoole 6.3.2, Workerman 5.2.4, amphp/http-server 3.4.10, FrankenPHP 1.14.2, nginx 1.26.3, oha 1.17.0. RoadRunner is not measured yet. [The load test](https://github.com/pqc-agility/pqc-agility-php/tree/main/benchmarks) runs with one command.
+
+## Memory safety checks
+
+Rust prevents most memory errors, but a library used from Python and PHP crosses into C. We check that boundary from both sides:
+
+* **In the code:** `unsafe` Rust is allowed only in the C interface, and a check fails the build if it appears anywhere else. Handles are numbers, not memory addresses: a copied, closed or forked handle is refused, never followed.
+* **Under Valgrind**, which reports every invalid read or write, use of freed memory, bad free and leak: the C interface's tests in CI with every code change, and on 24 December 2026 the Python and PHP packages' tests (closing handles while other threads use them, forked children, the database) and their benchmarks.
+* **The result:** no invalid memory access anywhere, and no memory lost by the library in any main process. The only reports were in Python's fork tests: a child that ends with `os._exit()` frees nothing, so its thread's random generator state stays allocated. That is how `fork()` works, not a leak.
+* **Over hours:** the [8-hour run](#eight-hours-without-a-break) and the 30-minute runs of Python and PHP kept memory level.
 
 ## One part of the envelope
 
@@ -136,5 +213,6 @@ What we found:
 * **Category 5:** measured on 22 December 2026 with the code of the long run below. The category 3 envelope, measured again in the same session, came within 3% of its results here.
 * **One part of the envelope:** measured on 22 December 2026 with the same code. The shared key and the public-key envelope, measured again in the same session, came within 3% of their results here.
 * **The long run:** 8 hours, 00:14 to 08:15, at a fixed rate well below the most the computer could do.
+* **`0.1.0-beta.5`:** 24 December 2026, the same computer, library code of commit `fbafb04` (`0.1.0-beta.5` and one later addition these operations do not use). Databases allowed 600 connections. Python 3.14.11 with cffi 2.0.0, PHP 8.6.1.
 
-This is not a comparison of databases: they were not tuned. The [scripts and all results, including the minute-by-minute log of the long run,](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks) are public, so you can run the same test yourself.
+This is not a comparison of databases: they were not tuned. The [scripts and all results, including the minute-by-minute log of the long run,](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks) are public, so you can run the same test yourself. So are those of [Python](https://github.com/pqc-agility/pqc-agility-python/tree/main/benchmarks) and [PHP](https://github.com/pqc-agility/pqc-agility-php/tree/main/benchmarks), with the PHP servers' load test.

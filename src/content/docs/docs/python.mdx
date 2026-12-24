@@ -48,4 +48,6 @@ The [guides](../guides/) show a complete Python program for each workflow: field
 
 Calls block. In asyncio programs, use `asyncio.to_thread`. Failures raise `PqcaError` with a reason code and never include secrets.
 
+To serve many calls at once, use several processes, such as Gunicorn or uWSGI workers, each with its own `Engine`. Python runs one thread at a time, so threads sharing one `Engine` stop gaining at about 4: in [our measurements](../performance/#python-and-php), they levelled off at 6,000 to 9,000 operations a second, while 16 processes reached 14,000 to 23,000 opens a second.
+
 For a database field from setup to search, see [Stay Protected](../../stay-protected/). To try it, start the [local environment](../local-environment/).

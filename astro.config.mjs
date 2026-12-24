@@ -39,6 +39,7 @@ export default defineConfig({
             { slug: "docs/configuration" },
             { slug: "docs/backend-support" },
             { slug: "docs/performance" },
+            { slug: "docs/evidence" },
             { slug: "docs/local-environment" },
           ],
         },
