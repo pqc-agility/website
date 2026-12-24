@@ -42,4 +42,12 @@ Run it with `examples/run.sh erasure` in the [PHP repository](https://github.com
 
 Each value stores a short check value for its customer's key, computed from the key and the customer's ID. It reveals nothing about the key. When a value is opened, the library first recomputes the check value from the key it unwrapped. If someone has copied another customer's wrapped key into this row, the two differ, and the value is refused with `subject_key_mismatch` before anything is decrypted. The signature alone cannot catch this, because it is made with the purpose key, not the customer's key.
 
-Values written by `0.1.0-beta.4` and earlier have no check value. They still open while `subject_values.accept_v1` is `true`, the default until 1.0. A [rotation job](../rotation/) over the column rewrites them with the check value; re-wrapping the customers' keys alone does not. Once a rotation job has completed for every per-person column, set `accept_v1` to `false`, and any old value left is refused with `subject_value_uncommitted`.
+Values written by `0.1.0-beta.4` and earlier have no check value. They still open while `subject_values.accept_v1` is `true`, the default until 1.0. A [rotation job](../rotation/) over the column rewrites them with the check value; re-wrapping the customers' keys alone does not.
+
+Before you set `accept_v1` to `false`, count the old values in each per-person column with `count_subject_values` (Python), `countSubjectValues` (PHP) or `RotationTarget::count_all_subject_values` (Rust). It checks only signatures: no customer key is unwrapped and nothing is decrypted, so it is safe to run on a live database. It comes with the release after `0.1.0-beta.5`. It returns:
+
+* `committed`: values with the check value.
+* `uncommitted`: old values. Run a rotation job over the column, then count again.
+* `unverifiable`: values that could not be checked, with the row key and the reason, for example an altered value or an erased customer.
+
+When `uncommitted` is 0 for every per-person column, set `accept_v1` to `false`. Any old value left after that is refused with `subject_value_uncommitted`. Applications that use the sans-I/O core count with the `committed` flag that `verify_subject_field` returns.
