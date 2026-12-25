@@ -17,11 +17,12 @@ export default defineConfig({
       editLink: { baseUrl: "https://github.com/pqc-agility/website/edit/main/" },
       sidebar: [
         { label: "Why PQC", items: [{ slug: "why-pqc" }, { slug: "why-pqc/deadlines" }] },
-        { label: "Protect Now", items: [{ slug: "protect-now" }, { slug: "protect-now/cloud" }, { slug: "protect-now/inventory" }] },
+        { label: "Protect Now", items: [{ slug: "protect-now" }, { slug: "protect-now/checklist" }, { slug: "protect-now/cloud" }, { slug: "protect-now/inventory" }] },
         {
           label: "Stay Protected",
           items: [
             { slug: "stay-protected" },
+            { slug: "stay-protected/checklist" },
             { slug: "stay-protected/banking" },
             { slug: "stay-protected/healthcare" },
             { slug: "stay-protected/aerospace" },
