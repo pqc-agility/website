@@ -56,5 +56,5 @@ We list these so you can plan around them:
 * **No external audit or certification.** All checks above are our own.
 * **MySQL and MariaDB:** their standard images offer no post-quantum key exchange for TLS. See the [support matrix](../backend-support/).
 * **Not yet measured:** RoadRunner; databases on another server across a real network (we added delay to a local one); a failover of a database cluster (we restarted single servers).
-* **Known, with fixes planned:** with the key cache off, each call reads its keys twice; transition actions can be closed only from Rust. See [the benchmark notes](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks) and the [rotation guide](../guides/rotation/).
+* **Known, with a fix planned:** transition actions can be closed only from Rust. See [the benchmark notes](https://github.com/pqc-agility/pqc-agility-rust/tree/main/benchmarks) and the [rotation guide](../guides/rotation/).
 * **Python** is not yet on PyPI; install it from the repository.
