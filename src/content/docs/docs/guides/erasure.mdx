@@ -7,6 +7,7 @@ import Example from "../../../../components/Example.astro";
 import erasure from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/erasure.rs?raw";
 import py from "../../../../../pqc-agility-python/examples/erasure.py?raw";
 import php from "../../../../../pqc-agility-php/examples/erasure.php?raw";
+import node from "../../../../../pqc-agility-node/examples/erasure.mjs?raw";
 
 Each customer's values are protected under their own key, wrapped by a key-encryption key. Destroying the customer's key makes every copy of those values unreadable, including copies in backups and replicas, without finding and deleting each one.
 
@@ -34,6 +35,13 @@ Run it with `examples/run.sh erasure` in the [Python repository](https://github.
 Run it with `examples/run.sh erasure` in the [PHP repository](https://github.com/pqc-agility/pqc-agility-php). It needs a native library 0.1.0-beta.5 or later, or one built from the repository's pinned Rust core.
 
 <Example lang="php" name="erasure" code={php} />
+
+</TabItem>
+<TabItem label="Node.js">
+
+Run it with `examples/run.sh erasure` in the [Node.js repository](https://github.com/pqc-agility/pqc-agility-node).
+
+<Example lang="javascript" name="erasure" code={node} />
 
 </TabItem>
 </Tabs>

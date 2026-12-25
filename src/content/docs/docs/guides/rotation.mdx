@@ -7,6 +7,7 @@ import Example from "../../../../components/Example.astro";
 import rotation from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/rotation.rs?raw";
 import py from "../../../../../pqc-agility-python/examples/rotation.py?raw";
 import php from "../../../../../pqc-agility-php/examples/rotation.php?raw";
+import node from "../../../../../pqc-agility-node/examples/rotation.mjs?raw";
 
 1. The provisioning service adds version 2. New values are protected under it at once; version 1 can still open existing values.
 2. A rotation job is planned and approved by a second person. Nobody can approve their own job.
@@ -40,6 +41,13 @@ Run it with `examples/run.sh rotation` in the [Python repository](https://github
 Run it with `examples/run.sh rotation` in the [PHP repository](https://github.com/pqc-agility/pqc-agility-php). The application writes its own rows, so the example uses PDO with the `pdo_pgsql` extension. It needs a native library released after 0.1.0-beta.4, or one built from the repository's pinned Rust core.
 
 <Example lang="php" name="rotation" code={php} />
+
+</TabItem>
+<TabItem label="Node.js">
+
+Run it with `examples/run.sh rotation` in the [Node.js repository](https://github.com/pqc-agility/pqc-agility-node).
+
+<Example lang="javascript" name="rotation" code={node} />
 
 </TabItem>
 </Tabs>

@@ -1,0 +1,98 @@
+---
+title: Try it
+description: Install PQC Agility in your language, run a first program, then the full examples with a database. About 15 minutes.
+---
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+About 15 minutes: five for a first program without a database, ten for the full examples with PostgreSQL. Everything here is a beta: try it on test data, not production data.
+
+## 1. A first program, no database
+
+Install the package and sign a message with ML-DSA-65, a post-quantum signature algorithm.
+
+<Tabs syncKey="language">
+<TabItem label="Node.js">
+
+Node.js 24 or 26:
+
+```bash
+npm install @pqc-agility/pqc-agility@beta
+npx pqca-install
+```
+
+```js title="sign.mjs"
+import { Core } from "@pqc-agility/pqc-agility";
+
+using core = new Core({ config_version: 1, profile: "development", io: "native" });
+const [privateKey, publicKey] = core.generateKey("ML-DSA-65");
+const signature = core.sign("ML-DSA-65", privateKey, "Hello");
+
+console.log(core.verify("ML-DSA-65", publicKey, "Hello", signature));   // true
+console.log(core.verify("ML-DSA-65", publicKey, "Changed", signature)); // false
+```
+
+Run it with `node sign.mjs`. More: [Node.js](../node/).
+
+</TabItem>
+<TabItem label="PHP">
+
+PHP 8.3 to 8.6 with the `ffi` extension:
+
+```bash
+composer require pqc-agility/pqc-agility:^0.1@beta
+vendor/bin/pqca-install
+```
+
+```php title="sign.php"
+<?php
+require 'vendor/autoload.php';
+
+use PqcAgility\Core;
+
+$core = new Core(['config_version' => 1, 'profile' => 'development']);
+$key = $core->generateKey('ML-DSA-65');
+$signature = $core->sign('ML-DSA-65', $key['secret'], 'Hello');
+
+var_dump($core->verify('ML-DSA-65', $key['public'], 'Hello', $signature));   // bool(true)
+var_dump($core->verify('ML-DSA-65', $key['public'], 'Changed', $signature)); // bool(false)
+```
+
+Run it with `php sign.php`. More: [PHP](../php/).
+
+</TabItem>
+<TabItem label="Python">
+
+The package is not on PyPI yet, so this takes longer: [build it from source](../python/), which ends with a first program.
+
+</TabItem>
+<TabItem label="Rust">
+
+See [Rust](../rust/) for the crates and a first program.
+
+</TabItem>
+</Tabs>
+
+What to notice: the program names the algorithm, but your application does not have to. With the `Engine`, the algorithm comes from policy, so moving to another one is a configuration change.
+
+## 2. The full examples, with a database
+
+The [guides](../guides/) have a complete program for each workflow. Each repository's `examples/run.sh` starts PostgreSQL 19 with TLS in a container, loads the schema, runs the examples, and removes the container. You need Git and Docker or nerdctl; [How to run them](../guides/#how-to-run-them) has the commands for each language.
+
+Start with these three:
+
+1. [Fields and search](../guides/fields/): set up a key and a field policy, protect a value, find the row by its value, open it.
+2. [Key rotation](../guides/rotation/): move existing values to a new key version, with a second person's approval and checks before the cut-over.
+3. [Public-key envelope](../guides/envelope/): a writer that cannot read back what it wrote.
+
+What to notice: a protected value records the key version and algorithm that protected it, so old values keep opening while new ones use the new key.
+
+## 3. Tell us how it went
+
+Whatever you found, it helps. Open a "Try-out feedback" issue in the repository of the language you used:
+
+* [Node.js](https://github.com/pqc-agility/pqc-agility-node/issues/new?template=try-out.yml)
+* [PHP](https://github.com/pqc-agility/pqc-agility-php/issues/new?template=try-out.yml)
+* [Python](https://github.com/pqc-agility/pqc-agility-python/issues/new?template=try-out.yml)
+* [Rust](https://github.com/pqc-agility/pqc-agility-rust/issues/new?template=try-out.yml)
+
+It asks three things: how long it took to the first working program, where you got stuck, and what you expected to work differently. PQC Agility is a personal open-source project: issues are read, but there is no support agreement. Report security problems privately, as each repository's security policy describes, not in an issue.

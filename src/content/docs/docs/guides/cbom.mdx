@@ -7,6 +7,7 @@ import Example from "../../../../components/Example.astro";
 import cbom from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/cbom.rs?raw";
 import py from "../../../../../pqc-agility-python/examples/cbom.py?raw";
 import php from "../../../../../pqc-agility-php/examples/cbom.php?raw";
+import node from "../../../../../pqc-agility-node/examples/cbom.mjs?raw";
 
 A cryptography bill of materials (CBOM) lists the cryptographic assets in use. Source-code scanners find the algorithms a program could call. The live CBOM is exported from the key metadata itself, so it lists what is actually configured: each key version, its algorithms, and its status. Feed it to an inventory tool, or compare exports over time during a migration.
 
@@ -32,6 +33,13 @@ Run it with `examples/run.sh cbom` in the [Python repository](https://github.com
 Run it with `examples/run.sh cbom` in the [PHP repository](https://github.com/pqc-agility/pqc-agility-php).
 
 <Example lang="php" name="cbom" code={php} />
+
+</TabItem>
+<TabItem label="Node.js">
+
+Run it with `examples/run.sh cbom` in the [Node.js repository](https://github.com/pqc-agility/pqc-agility-node).
+
+<Example lang="javascript" name="cbom" code={node} />
 
 </TabItem>
 </Tabs>

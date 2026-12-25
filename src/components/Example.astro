@@ -1,5 +1,5 @@
 ---
-// One example program, shown whole, from a pinned submodule (pqc-agility-rust, -python, or -php).
+// One example program, shown whole, from a pinned submodule (pqc-agility-rust, -python, -php, or -node).
 // The page imports the file (`?raw`), so a renamed or removed file fails the build.
 import { execFileSync } from "node:child_process";
 import { Code } from "@astrojs/starlight/components";
@@ -8,6 +8,7 @@ const languages = {
   rust: { repo: "pqc-agility-rust", dir: "crates/pqc-agility-examples/examples", ext: "rs" },
   python: { repo: "pqc-agility-python", dir: "examples", ext: "py" },
   php: { repo: "pqc-agility-php", dir: "examples", ext: "php" },
+  javascript: { repo: "pqc-agility-node", dir: "examples", ext: "mjs" },
 } as const;
 
 interface Props {

@@ -1,0 +1,64 @@
+---
+title: Node.js
+description: Install PQC Agility for Node.js with npm and run a first example.
+---
+
+:::note
+Version `0.1.0-beta.6` is on [npm](https://www.npmjs.com/package/@pqc-agility/pqc-agility), published with provenance. It is a beta: good for evaluation and prototypes, not for production data yet.
+:::
+
+## What you need
+
+* Node.js 24 or 26
+* Linux (x86-64 or ARM64) with glibc 2.28 or later, or Alpine Linux; macOS (x86-64 or ARM64); or Windows (x86-64)
+
+No compiler: the package calls the Rust core's C library through [Koffi](https://koffi.dev/).
+
+## Install
+
+```bash
+npm install @pqc-agility/pqc-agility@beta
+npx pqca-install
+```
+
+The second command downloads the C library for your platform from the Rust core's release and checks its SHA-256 before installing it. Without network access to GitHub, download the archive another way and run `npx pqca-install --from <file>`; `npx pqca-install --url` prints the address and the expected SHA-256.
+
+## First example
+
+This makes an ML-DSA-65 key, signs a message and checks the signature. It needs no database.
+
+```js title="sign.mjs"
+import { Core } from "@pqc-agility/pqc-agility";
+
+using core = new Core({ config_version: 1, profile: "development", io: "native" });
+const [privateKey, publicKey] = core.generateKey("ML-DSA-65");
+const signature = core.sign("ML-DSA-65", privateKey, "Hello");
+
+console.log(core.verify("ML-DSA-65", publicKey, "Hello", signature));   // true
+console.log(core.verify("ML-DSA-65", publicKey, "Changed", signature)); // false
+```
+
+```bash
+node sign.mjs
+```
+
+## Working examples
+
+The [guides](../guides/) show a complete Node.js program for each workflow: fields and search, the public-key envelope, erasure, key rotation, messages between organizations, the live CBOM, files, and the algorithms on their own. CI runs every one of them against PostgreSQL. In the [repository](https://github.com/pqc-agility/pqc-agility-node), run them with `examples/run.sh`.
+
+## Which class to use
+
+| Class | Use it when | Calls |
+| :--- | :--- | :--- |
+| `Engine` | The library should read keys and policy from your database and secrets store | `await Engine.open(config)`; every call returns a Promise |
+| `Provisioning` | You set up keys, policies and partners, run rotation jobs, or export the live CBOM | `await Provisioning.open(config)`; Promises |
+| `Erasure` | You manage retention rules, legal holds and erasure requests | `await Erasure.open(config)`; Promises |
+| `Core` | Your application does its own input and output, and hands keys to the library | `new Core(config)`; calls return directly |
+
+**The event loop is never blocked.** `Engine`, `Provisioning` and `Erasure` reach databases and secrets stores, so each call runs on a worker thread and resolves when it ends. `Core` only computes, from microseconds to a few milliseconds, so its calls return directly.
+
+Failures throw `PqcaError` with a `reason` code and never include secrets. Close handles with `close()`, `using` or `await using`. Plaintext comes back as a `Buffer`; JavaScript cannot wipe strings, so keep plaintext lifetimes short.
+
+Import `@pqc-agility/pqc-agility` before any other package that uses Koffi: the package gives each native call an 8 MiB stack, a setting Koffi accepts only before its first call.
+
+For settings, see [Configuration](../configuration/).

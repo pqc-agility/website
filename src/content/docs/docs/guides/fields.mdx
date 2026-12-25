@@ -8,6 +8,7 @@ import fields from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/
 import manualSetup from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/examples/manual_setup.rs?raw";
 import py from "../../../../../pqc-agility-python/examples/fields.py?raw";
 import php from "../../../../../pqc-agility-php/examples/fields.php?raw";
+import node from "../../../../../pqc-agility-node/examples/fields.mjs?raw";
 
 A customer's email address in PostgreSQL. Setup, done once by the provisioning service: a policy profile for the tenant, a key version, and a field policy. Then the application protects the email before it writes the row, finds the row by email through the blind index, and opens the value it reads back. A value copied to another row is refused, because the row's key is part of what is signed.
 
@@ -39,6 +40,13 @@ Run it with `examples/run.sh fields` in the [Python repository](https://github.c
 Run it with `examples/run.sh fields` in the [PHP repository](https://github.com/pqc-agility/pqc-agility-php).
 
 <Example lang="php" name="fields" code={php} />
+
+</TabItem>
+<TabItem label="Node.js">
+
+Run it with `examples/run.sh fields` in the [Node.js repository](https://github.com/pqc-agility/pqc-agility-node).
+
+<Example lang="javascript" name="fields" code={node} />
 
 </TabItem>
 </Tabs>

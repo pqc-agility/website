@@ -10,3 +10,6 @@
 [submodule "pqc-agility-php"]
 	path = pqc-agility-php
 	url = https://github.com/pqc-agility/pqc-agility-php.git
+[submodule "pqc-agility-node"]
+	path = pqc-agility-node
+	url = https://github.com/pqc-agility/pqc-agility-node.git
