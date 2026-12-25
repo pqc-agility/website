@@ -145,7 +145,7 @@ A call that cannot finish fails with a reason code and returns nothing unprotect
 
 **Keep the key cache on.** Keys stay in memory for `cache.key_ttl_seconds` (300 by default). In [our tests](../performance/#when-something-fails), an engine went on without errors while OpenBao was frozen, unreachable or sealed, until its cached keys expired. With the cache off, every call needs OpenBao.
 
-**Retry once, then report.** Recovery needs no restart of your application: in our tests, calls worked again within 1 to 3 seconds after the database or OpenBao was back. After a connection breaks, each connection still waiting in the pool can fail once on its next use, so the first calls after a short outage may fail even though the server is back; the repeat works.
+**Retry once, then report.** Recovery needs no restart of your application: in our tests, calls worked again within 1 to 3 seconds after the database or OpenBao was back. When a server restart or a network cut breaks every pooled connection at once, the calls already running fail, and the pool checks the other connections before it hands them out, so a repeat gets a working one.
 
 **After a failover to a new address,** the library connects to the new address as soon as the name it connects to points there. If a proxy, pooler or load balancer sits in between, recovery takes as long as it takes to follow: keep the DNS time to live of the database's name short, and check how your proxy resolves it. In our tests the test proxy itself held up new connections for up to 2 minutes after a restart.
 

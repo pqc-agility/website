@@ -210,12 +210,12 @@ A library that protects data must fail safely: never a wrong value, a clear reas
 | What failed | PostgreSQL 19.0 | MySQL 8.4 and MariaDB 12.3.3 |
 | :--- | :--- | :--- |
 | The database froze for 15 s | Failed calls ended within 3.1 s; back 1 s after it answered again | Within 2.0 s; back at once |
-| All connections reset | Failed at once; back after 1 s | The same |
+| All connections reset | Failed at once; back at once | Failed at once; back after 1 s |
 | The database unreachable for 10 s | Failed at once; back at once | Failed at once; back after 1 s |
 | Connections held without an answer for 15 s | Within 3.1 s; back after 1 s | Within 2.0 s; back after 1 s |
 | The database restarted, at a new address | Back 2 s after the restart | Back 2 to 3 s after the restart |
 
-* **No wrong value** in 366,351 checked rounds, including values protected earlier and opened again.
+* **No wrong value** in 370,922 checked rounds, including values protected earlier and opened again.
 * **Every failure had a reason** your application can act on: `store_unavailable` (try again shortly), `store_busy` (the pool was full while the database did not answer), `store_refused` (a configuration or permission problem: do not repeat). None looked like tampering or a wrong key.
 * **No call waited** much past its timeout, and **no restart was needed** to recover.
 * **A key rotation under faults** worked: every step of rotating 200 values failed cleanly while the database was cut off or cut in the middle of a call, and worked when repeated. Afterwards every value opened under the new key and was found by search, and the audit chain matched signed checkpoints from before and after.
