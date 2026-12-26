@@ -20,7 +20,7 @@ Tests run against published NIST vectors, and the code that parses untrusted dat
 
 * An independent security review. We want one before version 1.0
 * A Python package on PyPI
-* Packages for Node.js, Java, Go and .NET
+* Packages for Java, .NET and Go, in that order
 * A stable format: details may change before 1.0
 
 **Good for evaluation, prototypes and planning today. Not for production data yet.**

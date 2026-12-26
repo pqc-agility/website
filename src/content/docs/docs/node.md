@@ -4,7 +4,7 @@ description: Install PQC Agility for Node.js with npm and run a first example.
 ---
 
 :::note
-Version `0.1.0-beta.6` is on [npm](https://www.npmjs.com/package/@pqc-agility/pqc-agility), published with provenance. It is a beta: good for evaluation and prototypes, not for production data yet.
+Version `0.1.0-beta.7` is on [npm](https://www.npmjs.com/package/@pqc-agility/pqc-agility), published with provenance. It is a beta: good for evaluation and prototypes, not for production data yet.
 :::
 
 ## What you need
@@ -18,10 +18,11 @@ No compiler: the package calls the Rust core's C library through [Koffi](https:/
 
 ```bash
 npm install @pqc-agility/pqc-agility@beta
-npx pqca-install
 ```
 
-The second command downloads the C library for your platform from the Rust core's release and checks its SHA-256 before installing it. Without network access to GitHub, download the archive another way and run `npx pqca-install --from <file>`; `npx pqca-install --url` prints the address and the expected SHA-256.
+That is all. The Rust core's C library comes with it: npm adds the package for your platform, such as `@pqc-agility/pqc-agility-linux-x64-gnu`, and installs only the one that matches the machine. Each is built from the Rust core's release after checking its SHA-256, and published with provenance. No install scripts run.
+
+If optional dependencies are left out (`--omit=optional`), or npm cannot reach the platform package, run `npx pqca-install`: it downloads the library from the Rust core's release and checks its SHA-256 first. Without network access to GitHub, download the archive another way and run `npx pqca-install --from <file>`; `npx pqca-install --url` prints the address and the expected SHA-256.
 
 ## First example
 
