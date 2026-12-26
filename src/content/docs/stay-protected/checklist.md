@@ -4,7 +4,7 @@ description: The long-term steps on one page, each with a link to the details. W
 sidebar: { label: Checklist }
 ---
 
-One line per step, in the order of the [levels](../#a-path-in-levels). Each level reduces risk on its own. Levels 0 to 2 need no library.
+One line per step, in the order of the [levels](../#a-path-in-levels). Each level reduces risk on its own. Levels 0 to 2 need no library. Algorithms, install lines and failure reasons are on the [cheat sheet](../cheat-sheet/).
 
 ## Level 0 to 2: without the library
 

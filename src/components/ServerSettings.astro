@@ -1,0 +1,16 @@
+---
+// The tested server settings of Protect Now, one row each, for the cheat sheet.
+import { software } from "../data/software";
+---
+<table>
+  <thead><tr><th>Software</th><th>Setting</th><th>Where</th></tr></thead>
+  <tbody>
+    {software.map((s) => (
+      <tr>
+        <td><a href={`../#${s.id}`}>{s.name}</a></td>
+        <td><pre><code>{s.short ?? s.config}</code></pre></td>
+        <td>{s.file}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

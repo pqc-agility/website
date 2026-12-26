@@ -4,7 +4,7 @@ description: The Protect Now steps on one page, each with a link to the details.
 sidebar: { label: Checklist }
 ---
 
-One line per step. Tick what is done; follow the link for what is not. The details are on [Protect Now](../).
+One line per step. Tick what is done; follow the link for what is not. The details are on [Protect Now](../); the names, settings and commands on the [cheat sheet](../cheat-sheet/).
 
 ## Connections
 

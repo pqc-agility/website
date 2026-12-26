@@ -1,6 +1,8 @@
 // Every configuration here was run and checked with `openssl s_client`; `tested` says with which version.
 export interface Software {
   id: string; name: string; needs: string; file: string; lang: string; config: string; note: string; check: string; tested: string;
+  /** The essential lines only, for the cheat sheet, when config is a whole program. */
+  short?: string;
 }
 
 const checkTls = (target: string, extra = "") =>
@@ -58,6 +60,7 @@ export const software: Software[] = [
     file: "server.mjs", lang: "js",
     config: `import https from "node:https";\nimport { readFileSync } from "node:fs";\n\nhttps.createServer({\n  key: readFileSync("key.pem"),\n  cert: readFileSync("cert.pem"),\n  minVersion: "TLSv1.3",\n  ecdhCurve: "X25519MLKEM768:X25519:P-256",\n}, (req, res) => res.end("ok")).listen(443);`,
     note: "If a proxy or load balancer terminates TLS in front of Node.js, configure that instead, then the hop behind it.",
+    short: `minVersion: "TLSv1.3",\necdhCurve: "X25519MLKEM768:X25519:P-256",`,
     check: web, tested: "Tested on 21 December 2026 with Node.js 24.14.1 and OpenSSL 3.5.5: X25519MLKEM768 negotiated.",
   },
   {
@@ -65,6 +68,7 @@ export const software: Software[] = [
     file: "main.go", lang: "go",
     config: `server := &http.Server{\n\tAddr: ":443",\n\t// Leave CurvePreferences unset: Go then offers X25519MLKEM768 first.\n\tTLSConfig: &tls.Config{MinVersion: tls.VersionTLS13},\n}\nlog.Fatal(server.ListenAndServeTLS("cert.pem", "key.pem"))`,
     note: "If your code sets CurvePreferences, remove it or add tls.X25519MLKEM768 at the front. An old list silently switches post-quantum protection off.",
+    short: `TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13}\n// and CurvePreferences left unset`,
     check: web, tested: "Go's default was tested as a client on 21 December 2026 with Go 1.26.1: X25519MLKEM768 negotiated.",
   },
 ];
