@@ -15,7 +15,7 @@ Make TLS 1.3 with [post-quantum hybrid key exchange](/docs/concepts/#terms-we-us
 
 Recorded traffic is the first concern in most industries. Here, signatures come close behind: equipment that checks a software signature may be hard to update later. Ask suppliers how the verification key and algorithm in each device can be replaced, and write the answer into new contracts.
 
-For software and firmware signing, NSA's CNSA 2.0 names the stateful hash-based signatures LMS and XMSS ([NIST SP 800-208](https://csrc.nist.gov/pubs/sp/800/208/final)), as well as ML-DSA-87. Stateful means each private key may sign only a limited number of times and must never be copied, which shapes how the signing service is built. PQC Agility does not provide LMS or XMSS; it is for application data, not firmware.
+For software and firmware signing, NSA's [CNSA 2.0](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF) names the stateful hash-based signatures LMS and XMSS ([NIST SP 800-208](https://csrc.nist.gov/pubs/sp/800/208/final)), as well as ML-DSA-87. Stateful means each private key may sign only a limited number of times and must never be copied, which shapes how the signing service is built. PQC Agility does not provide LMS or XMSS; it is for application data, not firmware.
 
 ## Then
 

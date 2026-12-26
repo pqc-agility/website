@@ -16,7 +16,7 @@ See [what every industry can use](../#what-every-industry-can-use) for the commo
 | Need | What PQC Agility provides | What stays with you |
 | :--- | :--- | :--- |
 | Card numbers unreadable where stored (PCI DSS v4.x) | Encrypted fields. Search uses keyed hashes, which PCI DSS requires when card numbers are [hashed](https://www.pcisecuritystandards.org/faqs/1492/) | Key custody with split knowledge, scoping, the assessment |
-| An up-to-date inventory of cipher suites and protocols in use (PCI DSS v4.x requirement 12.3.3) | A record of the algorithms and key versions behind stored values | Everything outside the library: TLS, HSMs, certificates |
+| An up-to-date inventory of cipher suites and protocols in use ([PCI DSS v4.x](https://www.pcisecuritystandards.org/document_library/) requirement 12.3.3) | A record of the algorithms and key versions behind stored values | Everything outside the library: TLS, HSMs, certificates |
 | Policy to change cryptography "on the basis of developments in cryptanalysis" (EU, DORA, [Delegated Regulation 2024/1774](https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj), Article 6) | Policy profiles and controlled key rotation, so a change is configuration | The policy itself, and the register of certificates Article 7 asks for |
 | Readiness for RBI's [Q-SAFE report](https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330) (India) | Policy profiles, key rotation, and a record of the algorithms behind stored values | Governance, vendor disclosures |
 

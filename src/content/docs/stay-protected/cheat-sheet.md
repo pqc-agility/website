@@ -13,8 +13,8 @@ The reference to keep open while you work. The reasons are on [Stay Protected](.
 | Key exchange in TLS 1.3 | `X25519MLKEM768` (post-quantum hybrid) | 3 | X25519, P-256 |
 | Key encapsulation | ML-KEM-768, ML-KEM-1024 ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)) | 3, 5 | RSA, ECDH |
 | Digital signature | ML-DSA-65, ML-DSA-87 ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)); SLH-DSA, hash-based ([FIPS 205](https://csrc.nist.gov/pubs/fips/205/final)) | 3, 5 | RSA, ECDSA, Ed25519 |
-| Encrypting the data itself | AES-256: already strong enough | 5 | Nothing to replace |
-| Message authentication, blind index | HMAC-SHA512 | | Nothing to replace |
+| Encrypting the data itself | AES-256: already strong enough ([NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final)) | 5 | Nothing to replace |
+| Message authentication, blind index | HMAC-SHA512 ([FIPS 198-1](https://csrc.nist.gov/pubs/fips/198-1/final)) | | Nothing to replace |
 
 Symmetric algorithms such as AES-256 are not the problem. The public-key algorithms that deliver and sign around them are. [Terms we use](../../docs/concepts/#terms-we-use)
 
@@ -33,7 +33,7 @@ Every value is encrypted, then signed or authenticated, and checked **before** i
 | Language | Install | Details |
 | :--- | :--- | :--- |
 | Rust | `pqc-agility-core = "0.1.0-beta.7"` and `pqc-agility-provider-aws-lc = "0.1.0-beta.7"` in `Cargo.toml` | [Rust](../../docs/rust/) |
-| Node.js | `npm install @pqc-agility/pqc-agility@beta`, then `npx pqca-install` | [Node.js](../../docs/node/) |
+| Node.js | `npm install @pqc-agility/pqc-agility@beta` (the core comes with it) | [Node.js](../../docs/node/) |
 | PHP | `composer require pqc-agility/pqc-agility:^0.1@beta`, then `vendor/bin/pqca-install` | [PHP](../../docs/php/) |
 | Python | Not on PyPI yet: build from source | [Python](../../docs/python/) |
 
