@@ -15,6 +15,8 @@ Make TLS 1.3 with [post-quantum hybrid key exchange](/docs/concepts/#terms-we-us
 
 Recorded traffic is the first concern in most industries. Here, signatures come close behind: equipment that checks a software signature may be hard to update later. Ask suppliers how the verification key and algorithm in each device can be replaced, and write the answer into new contracts.
 
+For software and firmware signing, NSA's CNSA 2.0 names the stateful hash-based signatures LMS and XMSS ([NIST SP 800-208](https://csrc.nist.gov/pubs/sp/800/208/final)), as well as ML-DSA-87. Stateful means each private key may sign only a limited number of times and must never be copied, which shapes how the signing service is built. PQC Agility does not provide LMS or XMSS; it is for application data, not firmware.
+
 ## Then
 
 See [what every industry can use](../#what-every-industry-can-use) for the common part. In this industry, also consider:
@@ -23,5 +25,6 @@ See [what every industry can use](../#what-every-industry-can-use) for the commo
 | :--- | :--- | :--- |
 | Design files shared with suppliers | Files encrypted and signed as a stream, checked before anything is released | Export control and access decisions |
 | Records that must be proven unchanged years later | Signatures that stay with the record | Retention, and re-signing before an algorithm ages out |
+| An information security management system (EU, EASA [Part-IS](https://www.easa.europa.eu/en/the-agency/faqs/applicability-0), applicable since 16 October 2025 or 22 February 2026, depending on the organization) | A record of the algorithms and key versions behind stored values, and policy-driven changes | The management system, risk assessment and reporting |
 
 PQC Agility is for ground and business applications. It is not certified for airborne software.

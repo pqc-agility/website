@@ -19,4 +19,6 @@ See [what every industry can use](../#what-every-industry-can-use) for the commo
 | Erasing one person's data (GDPR) | A separate key per person, so destroying the key makes the data unreadable | Retention rules, lawful basis, handling requests |
 | Staff who administer databases but should not read records | They see encrypted values | Who may use the application |
 
-HIPAA lists encryption as [addressable](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312). That does not mean optional: you assess it, then either implement it or document why not and use an equivalent measure where reasonable. A stricter rule has been proposed and is not final.
+HIPAA lists encryption as [addressable](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312). That does not mean optional: you assess it, then either implement it or document why not and use an equivalent measure where reasonable. A stricter rule, proposed in January 2025, would make encryption required. It is not final: the US regulatory agenda lists it as a long-term action, with final action [expected in July 2027](https://www.reginfo.gov/public/do/eAgendaViewRule?pubId=202510&RIN=0945-AA22).
+
+Health data is personal data almost everywhere. See [privacy and data protection](../privacy/) for GDPR and India's DPDP rules.

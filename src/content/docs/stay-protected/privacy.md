@@ -1,0 +1,35 @@
+---
+title: Privacy and data protection
+description: How privacy laws relate to post-quantum protection, by region, and where PQC Agility helps.
+---
+
+Privacy laws apply in every industry. They rarely name algorithms. They ask for security that fits the risk, and they treat encryption as one of the main ways to meet that duty.
+
+That matters for post-quantum planning in two ways:
+
+* **Personal data often stays sensitive for decades.** Identity numbers, health records and financial histories outlive the encryption that protects them today. Data recorded now and decrypted later still exposes the same people.
+* **Encryption only counts while it holds.** Where a law relieves you of a duty because data was encrypted, that relief depends on the encryption still being sound and the keys still being safe.
+
+## By region
+
+| Region | What the law asks | Relevant to post-quantum planning |
+| :--- | :--- | :--- |
+| European Union and United Kingdom, GDPR and UK GDPR | Security appropriate to the risk, "taking into account the state of the art". Encryption is named as an example measure ([Article 32](https://eur-lex.europa.eu/eli/reg/2016/679/oj)) | "State of the art" moves. As post-quantum methods become standard, older methods may stop meeting that test for long-lived data |
+| | Individuals need not be told of a breach when the data was made unintelligible, for example by encryption ([Article 34(3)(a)](https://eur-lex.europa.eu/eli/reg/2016/679/oj)) | Applies only while the encryption and its keys remain safe. Notifying the supervisory authority under Article 33 is a separate duty |
+| | Erasure on request ([Article 17](https://eur-lex.europa.eu/eli/reg/2016/679/oj)) | A separate key per person lets you make that person's data unreadable everywhere, including in backups |
+| India, DPDP Act 2023 and DPDP Rules 2025 | Reasonable security safeguards, "at the minimum", including "encryption, obfuscation, masking or the use of virtual tokens" ([Rule 6(1)(a)](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf)), in force from 13 May 2027 | Data security measures are a stated minimum, and encryption is the first example given |
+| | Breaches are reported to each affected person and to the Data Protection Board (Rule 7) | Rule 7 has no exception for encrypted data. Encryption reduces the harm, not the duty to report |
+| | Erasure when consent is withdrawn or the purpose is served (Act, section 8(7)) | Destroying a person's key makes their data unreadable, as above |
+
+Other regions have similar rules, including breach-notification exceptions for encrypted data in many US states and in Singapore. Check the law that applies to you; this page covers only the texts we have read.
+
+## Where PQC Agility helps
+
+| Need | What PQC Agility provides | What stays with you |
+| :--- | :--- | :--- |
+| Personal data unreadable where it is stored | Encrypted and signed fields and files, with search through blind indexes | Deciding which data is personal and sensitive |
+| Keeping encryption "state of the art" | Policy profiles, so a change of algorithm is a configuration change, with controlled key rotation | Deciding when to change, and why |
+| Erasure | [A separate key per person](/docs/guides/erasure/); destroying it makes their data unreadable | Retention rules, lawful basis, handling requests |
+| Showing what protects the data | A record of the algorithms and key versions behind each stored value | Your records of processing and impact assessments |
+
+No library makes an organization compliant with a privacy law. It can provide the technical measures; the legal assessment, notices and responsibility stay with you.

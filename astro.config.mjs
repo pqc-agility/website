@@ -27,6 +27,7 @@ export default defineConfig({
             { slug: "stay-protected/healthcare" },
             { slug: "stay-protected/aerospace" },
             { slug: "stay-protected/defence" },
+            { slug: "stay-protected/privacy" },
           ],
         },
         {
