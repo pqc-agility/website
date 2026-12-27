@@ -36,6 +36,26 @@ Recording traffic does not let anyone forge a past login, so signatures are less
 
 `X25519MLKEM768` is a [post-quantum hybrid](/docs/concepts/#terms-we-use): it combines a well-tested classical method, X25519, with ML-KEM, the standard NIST published as FIPS 203. An attacker has to break both. It works with your existing certificates.
 
+## The business case
+
+Three numbers decide how urgent it is for you:
+
+1. **How long your data must stay secret.** Ten years or more for medical, identity, legal and design data.
+2. **How long your move will take.** Inventory, testing, partners, devices in the field and budgets: for most organizations, years.
+3. **How long until a quantum computer can break today's key exchange.** Nobody knows.
+
+If the first two together are longer than the third, data you send today is already at risk. Since the third is unknown and the first two are known to be long, the safe reading is to start now.
+
+What it costs to wait, or to do it the short way:
+
+| | Do nothing yet | Replace the algorithm, once | Build in the ability to change |
+| :--- | :--- | :--- | :--- |
+| Recorded traffic | Readable later | Protected from then on | Protected from then on |
+| The next deadline or algorithm change | Everything at once, under time pressure | Another project: find every use, change code, test, release | A policy change and a planned key rotation |
+| Audits and customers asking "where is your cryptography?" | No answer | A one-time answer | An inventory that stays current |
+
+Regulators expect the last column. India's CERT-In asks organizations to "ensure cryptographic agility across applications, hardware, firmware, network devices and security solutions" ([advisory CIAD-2026-0063](https://www.cert-in.org.in/s2cMainServlet?pageid=PUBVLNOTES02&VLCODE=CIAD-2026-0063)), and [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) deprecates today's public-key algorithms after 2030 and disallows them after 2035. Other options and their trade-offs are compared in [long-term options](../stay-protected/long-term-options/).
+
 ## Why the plan has to survive change
 
 The dates keep moving. In December 2026 Microsoft moved its target for critical products to "hybrid cryptography", classical with post-quantum algorithms, from 2029 to the end of 2027. Algorithms will change again too, so replacing one fixed algorithm with another only postpones the problem. The ability to change algorithms by configuration is called **cryptographic agility**.
