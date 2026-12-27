@@ -5,6 +5,7 @@ description: Complete example programs for each workflow, run in CI against Post
 
 Each guide explains one workflow and shows a complete program for it, in Rust, Python, PHP and Node.js. The programs are the example programs of the [Rust](https://github.com/pqc-agility/pqc-agility-rust/tree/main/crates/pqc-agility-examples), [Python](https://github.com/pqc-agility/pqc-agility-python/tree/main/examples), [PHP](https://github.com/pqc-agility/pqc-agility-php/tree/main/examples) and [Node.js](https://github.com/pqc-agility/pqc-agility-node/tree/main/examples) repositories, shown here exactly as they are at the commit named on each page. CI runs every one of them against PostgreSQL 19 over TLS. Each program stops with an error if a result is wrong, or if something that should be refused is not.
 
+* [Choosing a mode](./modes/): Modes A, B and C compared and combined, with worked architectures
 * [Fields and search](./fields/): protect a field, find the row by its value, open it
 * [Public-key envelope](./envelope/): a writer that cannot read back what it wrote
 * [Erasure with retention](./erasure/): erase a person's data by destroying their key

@@ -26,7 +26,7 @@ Symmetric algorithms such as AES-256 are not the problem. The public-key algorit
 | **B**, public-key envelope | Something must write data it may not read, such as a web form | A new data key per value, for the reader's public key |
 | **C**, key per person | You must be able to erase one person's data | One per person; destroying it erases them |
 
-Every value is encrypted, then signed or authenticated, and checked **before** it is decrypted. Each stored value records its key version. [Concepts](../../docs/concepts/)
+Every value is encrypted, then signed or authenticated, and checked **before** it is decrypted. Each stored value records its key version. [Choosing a mode](../../docs/guides/modes/), [Concepts](../../docs/concepts/)
 
 ## Install
 

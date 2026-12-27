@@ -40,6 +40,7 @@ export default defineConfig({
             { slug: "docs" },
             { slug: "docs/concepts" },
             { slug: "docs/try-it" },
+            { slug: "docs/java" },
             { slug: "docs/node" },
             { slug: "docs/php" },
             { slug: "docs/python" },
@@ -55,6 +56,7 @@ export default defineConfig({
           label: "Guides",
           items: [
             { slug: "docs/guides" },
+            { slug: "docs/guides/modes" },
             { slug: "docs/guides/fields" },
             { slug: "docs/guides/envelope" },
             { slug: "docs/guides/erasure" },
