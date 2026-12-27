@@ -49,6 +49,29 @@ Rules that keep it consistent:
 
 **Messages between organizations.** [Messages](../messages/) are usually encrypted to the receiver's public key, as in Mode B, and signed by the sender, bound to sender, receiver and endpoint.
 
+## Overlaps between modes
+
+The three modes are combinations of two independent choices. Seen that way, every overlap is a pair of settings rather than a new mode:
+
+* **Who can decrypt:** anyone holding a symmetric key (A, C), or only the holder of a private key (B).
+* **Key scope:** one key per purpose (A, B), or one key per person (C).
+
+Signature or MAC is a third choice, independent of both, and available with every combination.
+
+| Combination | Status | Notes |
+| :--- | :--- | :--- |
+| Symmetric, per purpose (Mode A) | Available | The default |
+| Public key, per purpose (Mode B) | Available | |
+| Symmetric, per person (Mode C) | Available | Built on a Mode A key |
+| Different modes for different columns of one table or service | Available | Chosen per column in field policy; see [Combining modes](#combining-modes-in-one-system) |
+| Values of two modes in one column, during a change | Available | Each value records its key version; a [rotation](../rotation/) moves them |
+| Written in Mode B, then moved to Mode A or C by a reader | Available, in application code | The reader opens each value and protects it again: for example, an intake table moved into the main table. Personal data stays in Mode B until the job runs |
+| **Public key, per person** (the writer cannot read, and each person's data is erasable) | Not available; needs design | For example, a kiosk or web form collecting personal data. Open questions: how a writer creates the first key for a new person without holding a key that opens other values; keeping each person's public key authentic; about 1.1 KB more per value. Until then, use the row above, or Mode B with deleted rows and expiring backups |
+| One value readable by several readers, each with its own private key | Not available; needs design if asked for | Today: one value per reader, or one [message](../messages/) per partner |
+| One value encrypted twice, in two modes at once | Out of scope | No protection beyond the stronger mode, at twice the cost |
+
+A later brainstorm settles which of the "needs design" rows become settings, with a written plan before any code. Each one would be a value of the settings above, chosen per key version and field in configuration, not a new letter with code of its own.
+
 ## Changing later
 
 | Change | How | Application code |
