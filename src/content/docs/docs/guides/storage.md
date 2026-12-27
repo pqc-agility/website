@@ -79,6 +79,20 @@ CREATE TABLE crypto_envelopes (
 
 The same form is part of what is signed, so a value copied to another row does not open.
 
+**Prefer a record key that never changes.** Because the key is signed, a value opens only under the key it was protected with. A surrogate key (a UUIDv7, or an auto-increment integer) never changes, so it is the easiest. A composite key works as long as none of its parts ever changes; if one does, protect the row's values again under the new key, in the same transaction.
+
+**One envelope row per protected column.** A business row with three protected columns has three envelope rows, told apart by `column_name`. All of them come back in one query, by the unique key:
+
+```sql
+SELECT column_name, org_id, key_label, key_version, data_subject_id,
+       ciphertext_value, value_ds, value_bi
+FROM crypto_envelopes
+WHERE service_name = $1 AND table_name = $2 AND record_pk = $3;
+-- several rows at once: AND record_pk = ANY($3)
+```
+
+Each envelope row has its own `key_label` and `key_version`, so the columns of one row can use different labels and modes. Use the column's name as it is in the business table; renaming a column means updating its field policy and its envelope rows together. For tables with many protected columns, the rows per business row add up: plan the envelope table's size and its unique index accordingly.
+
 **Keep the row and its envelopes consistent:**
 
 * Same database: write the business row and its envelope rows in **one transaction**.

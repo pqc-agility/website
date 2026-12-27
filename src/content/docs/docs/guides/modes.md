@@ -29,7 +29,7 @@ Signatures and encryption are independent choices: Mode B with a MAC suits a wri
 
 Modes are chosen per column, in policy. One service can use all three:
 
-1. **Field policy** names, for each table and column, its classification and key label, and whether it is per person (`data_subject_scope`).
+1. **Field policy** names, for each table and column, its classification and key label, and whether it is per person (`data_subject_scope`). The order of the setup, and who does each part, is in [adding policy](../policy/).
 2. **Key provisioning** decides each label's algorithms: with `kem_algorithm`, the label is Mode B; with `subject_kek`, it can serve Mode C fields.
 3. **Application code** names tables, columns and record keys, never algorithms. A Mode C field also passes the person's identifier (a surrogate such as a UUIDv7, never an email address).
 
@@ -48,6 +48,31 @@ Rules that keep it consistent:
 **A customer table with search and erasure.** Email is Mode A with a blind index, so support can find a customer; marketing preferences are Mode C, so they are erased the day the customer withdraws consent; the tax identifier is Mode C with a retention rule until the record-keeping period ends: erasure is requested once, and the scheduled job completes it when the rule allows.
 
 **Messages between organizations.** [Messages](../messages/) are usually encrypted to the receiver's public key, as in Mode B, and signed by the sender, bound to sender, receiver and endpoint.
+
+## Three settings per field
+
+Every protected field has three settings, chosen independently. Together they say everything about how it is protected:
+
+| Setting | Choices | Set in |
+| :--- | :--- | :--- |
+| **Who can decrypt** | A secret key (Modes A, C), or only the holder of a private key (Mode B) | The key version of the field's label |
+| **Whose key** | One key per purpose (Modes A, B), or one per person (Mode C) | The field policy |
+| **Where it is stored** | Columns in the business table, or rows in an envelope table | Your schema |
+
+Whatever the settings, every stored value carries the same three key columns: `org_id`, `key_label` and `key_version`, plus `data_subject_id` for Mode C. The mode and the algorithms are not stored with the value: they belong to the key version those columns point to. So changing a field's mode or algorithm means adding a key version, and the stored layout never changes.
+
+| Who can decrypt | Whose key | Columns in the business table | Envelope table |
+| :--- | :--- | :--- | :--- |
+| Secret key | Per purpose (Mode A) | Available | Available |
+| Private key | Per purpose (Mode B) | Available | Available |
+| Secret key | Per person (Mode C) | Available: the field has its own key columns | Available: the envelope row has `data_subject_id` |
+| Private key | Per person | Not yet: see the overlaps below | Not yet |
+
+Each field chooses for itself, so one table can mix them: an email in Mode A, marketing preferences in Mode C, both in the business table, and a free-text note in Mode B in the envelope table.
+
+## Choosing key labels
+
+A key label is the unit of separation: values under different labels never share a key. Start with one label per kind of store (`db.customer`, `files.documents`, `logs.support`), and split a label when its data has different readers, rules, rotation schedule or mode. Not one per column. [Adding policy](../policy/#2-key-labels-one-per-purpose) has the naming scheme and examples.
 
 ## Overlaps between modes
 
