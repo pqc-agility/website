@@ -4,7 +4,7 @@ description: PQC Agility for Java, in progress - what works, the path forward, a
 ---
 
 :::caution[In progress]
-The Java package is not released yet: nothing is on Maven Central. Its source is on [GitHub](https://github.com/pqc-agility/pqc-agility-java) once published there. This page describes what works and the decided path, so you can plan for it.
+The Java package is not released yet: nothing is on Maven Central. Its source is on [GitHub](https://github.com/pqc-agility/pqc-agility-java). This page describes what works and the decided path, so you can plan for it.
 :::
 
 ## What works today
