@@ -37,7 +37,7 @@ Rules that keep it consistent:
 
 * Mode C needs a Mode A label (writers must unwrap the person's key).
 * A writer that may not read gets only public keys and its signing key from the secrets store; the store's access policy enforces that, not the library.
-* Every stored value records its key label and version, so values of different modes and versions coexist in one table during a change.
+* Every stored value records its key label and version, so values of different modes and versions coexist in one table during a change. Where the values go: [storing protected values](../storage/).
 
 ## Worked architectures
 

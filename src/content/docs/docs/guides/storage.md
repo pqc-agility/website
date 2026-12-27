@@ -1,0 +1,114 @@
+---
+title: Storing protected values
+description: Where the ciphertext, signature or MAC, and blind index go in your database - new columns for new tables, a separate envelope table for existing ones.
+---
+
+Protecting a field returns its **stored form**: the ciphertext, the signature or MAC, the blind index (searchable fields only), and the key label and version that made them. Your application writes these with its own database driver, in one of two layouts. Both are supported by the library's PostgreSQL and MySQL adapters, which rotation and erasure use to find the values.
+
+| | Inline columns | Envelope table (sidecar) |
+| :--- | :--- | :--- |
+| **Suits** | New tables (greenfield), or tables you may change | Existing tables you cannot or do not want to change (brownfield, legacy) |
+| **Business table** | Gains columns per protected field | Unchanged, or keeps only the ciphertext |
+| **Reads** | One query | A join, or a second query |
+| **Writes** | One row | The row and its envelopes, in one transaction |
+
+## New tables: inline columns
+
+For each protected field, the value column holds the ciphertext, with a column next to it for the signature or MAC, and one for the blind index if the field is searchable. The key label and version go in columns of their own, shared by the fields that use the same key label.
+
+```sql
+-- PostgreSQL. MySQL: text CHARACTER SET ascii COLLATE ascii_bin, and int UNSIGNED.
+CREATE TABLE customers (
+  customer_id      uuid NOT NULL PRIMARY KEY,   -- or char(36) holding a UUIDv7
+  org_id           uuid,                        -- the tenant, when keys are per tenant
+  data_subject_id  uuid,                        -- the person the row belongs to
+  email            text COLLATE "C",            -- ciphertext: IV || encrypted value, encoded
+  email_ds         text COLLATE "C",            -- signature or MAC
+  email_bi         varchar(150) COLLATE "C",    -- blind index, for search
+  date_of_birth    text COLLATE "C",            -- a Mode C field ...
+  date_of_birth_ds text COLLATE "C",
+  date_of_birth_key_label   varchar(200) COLLATE "C",  -- ... so it has its own key columns
+  date_of_birth_key_version bigint,
+  key_label        varchar(200) COLLATE "C" NOT NULL,
+  key_version      bigint NOT NULL,
+  row_version      bigint NOT NULL DEFAULT 1
+);
+CREATE INDEX idx_customers_email_bi ON customers (email_bi);
+CREATE INDEX idx_customers_key ON customers (org_id, key_label, key_version);
+CREATE INDEX idx_customers_subject ON customers (data_subject_id);
+```
+
+* **Byte-exact columns:** a binary collation (`COLLATE "C"`, `ascii_bin`) and no trimming, so values compare as written.
+* **Nullable protected columns,** so a value can be deleted and a blind index cleared on erasure.
+* **A field with another key label** (for example a Mode C field next to Mode A fields) needs its own key label and version columns.
+* **Indexes:** on the blind-index column for search, on the key label and version for rotation, and on the data subject for erasure.
+
+The full templates are in the specification: [PostgreSQL](https://github.com/pqc-agility/spec/blob/main/schema/postgresql/07_application_templates.sql), [MySQL](https://github.com/pqc-agility/spec/blob/main/schema/mysql/07_application_templates.sql) (`customers_example`).
+
+## Existing tables: the envelope table
+
+The business table stays as it is. Each protected value gets one row in `crypto_envelopes`, keyed by service, table, record key and column:
+
+```sql
+-- PostgreSQL (template: crypto_envelopes in 07_application_templates.sql)
+CREATE TABLE crypto_envelopes (
+  envelope_id      uuid NOT NULL PRIMARY KEY,
+  service_name     varchar(100) COLLATE "C" NOT NULL,
+  table_name       varchar(64)  COLLATE "C" NOT NULL,
+  record_pk        varchar(255) COLLATE "C" NOT NULL,  -- the business row's key, as text
+  column_name      varchar(64)  COLLATE "C" NOT NULL,
+  org_id           uuid,
+  key_label        varchar(200) COLLATE "C" NOT NULL,
+  key_version      bigint NOT NULL,
+  data_subject_id  uuid,                               -- Mode C only
+  row_version      bigint,
+  ciphertext_value text COLLATE "C",                   -- or NULL when kept in the business table
+  value_ds         text COLLATE "C" NOT NULL,
+  value_bi         varchar(150) COLLATE "C",
+  created_datetime timestamp(6) NOT NULL
+  -- the template adds a unique key on (service_name, table_name, record_pk, column_name),
+  -- update timestamps and indexes
+);
+```
+
+**Record keys of any kind.** `record_pk` holds the business row's primary key in one fixed text form, so integer and composite keys work as well as UUIDs (UUIDv7, UUIDv8 or others):
+
+* a UUID: lowercase, 36 characters (`019b2ec1-a008-76f5-96df-2b2079b77859`);
+* an integer: its decimal string (`42`);
+* a composite key: a JSON array of its parts in this form, in the table's key-column order (`["42","2026-12-27"]`).
+
+The same form is part of what is signed, so a value copied to another row does not open.
+
+**Keep the row and its envelopes consistent:**
+
+* Same database: write the business row and its envelope rows in **one transaction**.
+* Another database or service: use a **transactional outbox**; its events carry ciphertext, never plaintext.
+* A missing or mismatched envelope fails verification: an inconsistency shows as an error, never as wrong data.
+
+**Moving existing plaintext** into protected form is an application job: read each value, protect it, write the stored form, then clear or drop the old plaintext and its backups by your retention rules. The library has no tool for this yet.
+
+## Column sizes
+
+Values are stored as text, encoded as Base64 or hex as each key version says (`output_encoding`, `ds_output_encoding`, `bi_output_encoding`). Sizes in bytes, before encoding; Base64 adds a third, hex doubles.
+
+| What | Size |
+| :--- | :--- |
+| Ciphertext, Mode A | 16-byte IV + the value's length (AES-256-CTR adds nothing) |
+| Ciphertext, Mode B | Mode A's, plus the key encapsulation: 1,088 (ML-KEM-768), 1,120 (X25519MLKEM768), 1,568 (ML-KEM-1024) |
+| Ciphertext, Mode C | Mode A's, plus a 32-byte key commitment |
+| Signature: ML-DSA-65 / ML-DSA-87 | 3,309 / 4,627 (Base64: 4,412 / 6,172 characters) |
+| Signature: composite ML-DSA-65 + Ed25519 | 3,373 |
+| Signature: SLH-DSA-SHA2-128s / 256s | 7,856 / 29,792 (Base64: up to about 40 KB) |
+| MAC: HMAC-SHA512, KMAC256 | 64 (Base64: 88 characters) |
+| Blind index | Up to 64 bytes; fits `varchar(150)` in Base64 or hex |
+
+Use `text` (PostgreSQL) or `text`/`mediumtext` (MySQL) for ciphertext and signatures rather than a short `varchar`, so a later change to a larger algorithm needs no schema change. That is what lets you [change algorithms by configuration](../modes/#changing-later).
+
+## In Java
+
+* **Types:** the stored form is a `Map<String, Object>`; write `ciphertext`, `signature` and `blind_index` as strings (`setString`), `key_version` as a `long`, and pass the same map back to `openField`.
+* **UUIDs:** `java.util.UUID.toString()` is already lowercase. For a `uuid` column use `setObject(i, uuid)`; for `char(36)`, `setString(i, uuid.toString())`.
+* **JPA:** map the protected columns as `String` with `@Column(columnDefinition = "text")` or a `@Lob`, never with a short default length. Protect and open in the service layer, not in an `AttributeConverter`, because the record key must be known first.
+* **Envelope table with Spring:** write the business row and its envelopes in one `@Transactional` method; with a separate database, use an outbox table in the business database.
+
+The same applies in every language: the library returns the stored form and takes it back; [your driver writes and reads it](../fields/).

@@ -10,7 +10,7 @@ import py from "../../../../../pqc-agility-python/examples/fields.py?raw";
 import php from "../../../../../pqc-agility-php/examples/fields.php?raw";
 import node from "../../../../../pqc-agility-node/examples/fields.mjs?raw";
 
-A customer's email address in PostgreSQL. Setup, done once by the provisioning service: a policy profile for the tenant, a key version, and a field policy. Then the application protects the email before it writes the row, finds the row by email through the blind index, and opens the value it reads back. A value copied to another row is refused, because the row's key is part of what is signed.
+A customer's email address in PostgreSQL. Setup, done once by the provisioning service: a policy profile for the tenant, a key version, and a field policy. Then the application protects the email before it writes the row, finds the row by email through the blind index, and opens the value it reads back. A value copied to another row is refused, because the row's key is part of what is signed. The columns the stored form goes into are in [storing protected values](../storage/).
 
 Everything starts from one [configuration file](../../configuration/). Each part connects as its own database user, with only the rights it needs: policy administration, provisioning, and the application.
 

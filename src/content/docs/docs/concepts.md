@@ -18,7 +18,7 @@ Every value is encrypted and then signed with a digital signature, or authentica
 
 ## Key label and key version
 
-Policy ties each protected column to a **key label**, such as `customer-data`. Each label has numbered versions. New values use the current version, and every stored value records the version that protected it. That is what makes a gradual change possible.
+Policy ties each protected column to a **key label**, such as `customer-data`. Each label has numbered versions. New values use the current version, and every stored value records the version that protected it. That is what makes a gradual change possible. [Storing protected values](../guides/storage/) shows the columns for new and existing tables.
 
 ## Three ways to encrypt
 

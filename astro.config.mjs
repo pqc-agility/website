@@ -57,6 +57,7 @@ export default defineConfig({
           items: [
             { slug: "docs/guides" },
             { slug: "docs/guides/modes" },
+            { slug: "docs/guides/storage" },
             { slug: "docs/guides/fields" },
             { slug: "docs/guides/envelope" },
             { slug: "docs/guides/erasure" },
