@@ -8,11 +8,11 @@ PQC Agility is a library that encrypts and signs application data with algorithm
 
 | Package | Status |
 | :--- | :--- |
-| [Rust](./rust/) | `0.1.0-beta.7`, on [crates.io](https://crates.io/crates/pqc-agility-core) |
-| [Python](./python/) | `0.1.0b1`, built from source. Release on PyPI planned |
-| [PHP](./php/) | `0.1.0-beta.7`, on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility) |
-| [Node.js](./node/) | `0.1.0-beta.7`, on [npm](https://www.npmjs.com/package/@pqc-agility/pqc-agility) |
-| [Java](./java/) | In progress: source on [GitHub](https://github.com/pqc-agility/pqc-agility-java), tested on Java 17, 21 and 25; not yet on Maven Central |
+| [Rust](./rust/) | `0.1.0-beta.8`, on [crates.io](https://crates.io/crates/pqc-agility-core) |
+| [Python](./python/) | `0.1.0b8`, built from source. Release on PyPI planned |
+| [PHP](./php/) | `0.1.0-beta.8`, on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility) |
+| [Node.js](./node/) | `0.1.0-beta.8`, on [npm](https://www.npmjs.com/package/@pqc-agility/pqc-agility) |
+| [Java](./java/) | `0.1.0-beta.8`, on [Maven Central](https://central.sonatype.com/artifact/dev.pqcagility/pqc-agility) |
 | .NET, then Go | Planned, in that order |
 
 **The same behaviour in every language.** Each package calls the same Rust core through its C library, so formats and results are identical. What a package checks on its own side, before a call, is fixed by the specification ([interface contracts, Section 4.6](https://github.com/pqc-agility/spec/blob/main/interfaces/contracts.md#46-inbound-port-the-c-abi)), and every package runs the same shared tests for it in CI. A request one language refuses, every language refuses, with the same reason and message.
@@ -20,7 +20,7 @@ PQC Agility is a library that encrypts and signs application data with algorithm
 ## Start here
 
 1. [Concepts](./concepts/): the ideas you need before the code
-2. [Node.js](./node/), [PHP](./php/), [Python](./python/) or [Rust](./rust/)
+2. [Java](./java/), [Node.js](./node/), [PHP](./php/), [Python](./python/) or [Rust](./rust/)
 3. [Guides](./guides/): a complete, tested program for each workflow
 4. [Configuration](./configuration/), and what to expect for [performance](./performance/)
 5. [Local environment](./local-environment/): PostgreSQL and OpenBao on your computer

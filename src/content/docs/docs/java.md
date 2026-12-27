@@ -1,11 +1,49 @@
 ---
 title: Java
-description: PQC Agility for Java, in progress - what works, the path forward, and how it will be deployed.
+description: PQC Agility for Java on Maven Central - install, what works, frameworks and deployment, and the path forward.
 ---
 
-:::caution[In progress]
-The Java package is not released yet: nothing is on Maven Central. Its source is on [GitHub](https://github.com/pqc-agility/pqc-agility-java). This page describes what works and the decided path, so you can plan for it.
+:::note
+Version `0.1.0-beta.8` is on [Maven Central](https://central.sonatype.com/artifact/dev.pqcagility/pqc-agility) under `dev.pqcagility`, every file signed. It is a beta: good for evaluation and prototypes, not for production data yet. Source: [GitHub](https://github.com/pqc-agility/pqc-agility-java).
 :::
+
+## Install
+
+Two dependencies: the API, and the Rust core's C library for the platforms you run on. With Gradle:
+
+```kotlin
+dependencies {
+  implementation("dev.pqcagility:pqc-agility:0.1.0-beta.8")
+  runtimeOnly("dev.pqcagility:pqc-agility-native-linux-x64-gnu:0.1.0-beta.8")
+}
+```
+
+With Maven:
+
+```xml
+<dependency>
+  <groupId>dev.pqcagility</groupId>
+  <artifactId>pqc-agility</artifactId>
+  <version>0.1.0-beta.8</version>
+</dependency>
+<dependency>
+  <groupId>dev.pqcagility</groupId>
+  <artifactId>pqc-agility-native-linux-x64-gnu</artifactId>
+  <version>0.1.0-beta.8</version>
+  <scope>runtime</scope>
+</dependency>
+```
+
+| Platform | Native artifact |
+| :--- | :--- |
+| Linux x86-64 (glibc / Alpine musl) | `pqc-agility-native-linux-x64-gnu` / `-linux-x64-musl` |
+| Linux ARM64 (glibc / Alpine musl) | `pqc-agility-native-linux-arm64-gnu` / `-linux-arm64-musl` |
+| macOS (Intel / Apple Silicon) | `pqc-agility-native-darwin-x64` / `-darwin-arm64` |
+| Windows x86-64 | `pqc-agility-native-win32-x64` |
+| All seven (about 40 MB) | `pqc-agility-native-all` |
+
+The package extracts the library to a private temporary folder and loads it only if its SHA-256 matches the list built into the package. To use a library of your own instead, set `PQCA_LIBRARY` to its path.
+
 
 ## What works today
 
@@ -20,7 +58,7 @@ Each step is taken when its condition holds; applications do not change their co
 | Step | What | When |
 | :--- | :--- | :--- |
 | Now | The binding through [JNA](https://github.com/java-native-access/jna), for Java 17 and later | Done |
-| First beta | Maven Central under `dev.pqcagility`: `pqc-agility` (the API), and the core's C library as `pqc-agility-native-all` or one artifact per platform; tested in Spring Boot, ActiveJ and servlet containers | After the framework and deployment tests |
+| First beta | Maven Central under `dev.pqcagility`: `pqc-agility` (the API), and the core's C library as `pqc-agility-native-all` or one artifact per platform; tested in Spring Boot, ActiveJ and servlet containers | Done: `0.1.0-beta.8` |
 | Later | A loader through the Foreign Function and Memory API (`java.lang.foreign`) for Java 22 and later, in the same JAR, with the same API | After measurements show a gain over JNA |
 | Later | A native backend with the JDK's own ML-KEM and ML-DSA (Java 24 and later), chosen per algorithm in the configuration; the Rust core stays the default | After it passes the same tests as the core, byte for byte |
 

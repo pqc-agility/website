@@ -32,9 +32,10 @@ Every value is encrypted, then signed or authenticated, and checked **before** i
 
 | Language | Install | Details |
 | :--- | :--- | :--- |
-| Rust | `pqc-agility-core = "0.1.0-beta.7"` and `pqc-agility-provider-aws-lc = "0.1.0-beta.7"` in `Cargo.toml` | [Rust](../../docs/rust/) |
+| Rust | `pqc-agility-core = "0.1.0-beta.8"` and `pqc-agility-provider-aws-lc = "0.1.0-beta.8"` in `Cargo.toml` | [Rust](../../docs/rust/) |
 | Node.js | `npm install @pqc-agility/pqc-agility@beta` (the core comes with it) | [Node.js](../../docs/node/) |
 | PHP | `composer require pqc-agility/pqc-agility:^0.1@beta`, then `vendor/bin/pqca-install` | [PHP](../../docs/php/) |
+| Java | `dev.pqcagility:pqc-agility:0.1.0-beta.8` and the native artifact for your platform, such as `pqc-agility-native-linux-x64-gnu` | [Java](../../docs/java/) |
 | Python | Not on PyPI yet: build from source | [Python](../../docs/python/) |
 
 Every language runs on the same Rust core. Beta: for evaluation and prototypes, not production data yet. [Try it in five minutes](../../docs/try-it/)
