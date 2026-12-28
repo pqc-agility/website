@@ -157,6 +157,6 @@ Use `text` (PostgreSQL) or `text`/`mediumtext` (MySQL) for ciphertext and signat
 
 ## In Node.js
 
-* **Types:** `key_version` must be a number. `pg` returns `bigint` columns as strings, so pass `Number(row.key_version)`. With another driver, check what it returns for `bigint`.
+* **Types:** `pg` returns `bigint` columns as strings, such as `"3"`. The library accepts `key_version` and `row_version` as a number or as a string of digits, so pass the row as it comes; anything else in the string is refused.
 
 The same applies in every language: the library returns the stored form and takes it back; [your driver writes and reads it](../fields/).

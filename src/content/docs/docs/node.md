@@ -17,7 +17,7 @@ No compiler: the package calls the Rust core's C library through [Koffi](https:/
 ## Install
 
 ```bash
-npm install @pqc-agility/pqc-agility@beta
+npm install @pqc-agility/pqc-agility
 ```
 
 That is all. The Rust core's C library comes with it: npm adds the package for your platform, such as `@pqc-agility/pqc-agility-linux-x64-gnu`, and installs only the one that matches the machine. Each is built from the Rust core's release after checking its SHA-256, and published with provenance. No install scripts run.
@@ -52,7 +52,7 @@ The [guides](../guides/) show a complete Node.js program for each workflow: fiel
 ## In applications
 
 * **Express, Fastify, Nest:** open one `Engine` when the process starts and pass it to your routes; close it on shutdown (`await engine.close()`). Express 5 and Fastify send a rejected `PqcaError` to the error handler, so a tampered value can become a 422 response with its `reason`.
-* **Reading the stored form back with `pg`:** `pg` returns a `bigint` column as a string, and the library refuses a string `key_version` (`invalid_request: key_version must be an unsigned integer`). Convert it: `key_version: Number(row.key_version)`. Key versions stay far below `Number.MAX_SAFE_INTEGER`.
+* **Reading the stored form back with `pg`:** `pg` returns a `bigint` column as a string, such as `"3"`. The library accepts `key_version` and `row_version` as a number or a string of digits, so the row can be passed as it comes.
 * **Configuration from a file:** `JSON.parse(await readFile("pqca.json", "utf8"))`, then `Engine.open(config)`. Each part connects under its own environment prefix (`database.env_prefix`).
 
 ## Which class to use
