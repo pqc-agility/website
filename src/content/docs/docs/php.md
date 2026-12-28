@@ -54,7 +54,19 @@ php sign.php
 
 The [guides](../guides/) show a complete PHP program for each workflow: fields and search, the public-key envelope, messages between organizations, the live CBOM, files, and the algorithms on their own. CI runs every one of them against PostgreSQL. In the [repository](https://github.com/pqc-agility/pqc-agility-php), run them with `examples/run.sh`. Erasure and key rotation are not in PHP yet.
 
-## Web servers
+## Which class to use
+
+| Class | Use it when |
+| :--- | :--- |
+| `Engine` | The library should read keys and policy from your database and secrets store |
+| `Provisioning` | You set up keys, policies and partners, or export the live CBOM |
+| `Core` | Your application does its own input and output, and hands keys to the library |
+
+Failures throw `PqcaException` with a reason code and never include secrets. Create these objects in the request or worker that uses them: they cannot be used after `fork()`.
+
+The [tests](https://github.com/pqc-agility/pqc-agility-php/tree/main/tests) show database fields, files and messages. For settings, see [Configuration](../configuration/).
+
+## In applications
 
 By default, PHP allows FFI, its interface to native libraries, only on the command line and in preloaded files. Keep that setting and preload this package. The rest of your application then still cannot use FFI:
 
@@ -98,15 +110,3 @@ We test each of them with 2,000 requests, 16 at a time, and then with 1,200 requ
 How many requests a second each of them answers with the database, and how php-fpm compares: [PHP servers under load](../performance/#php-servers-under-load).
 
 RoadRunner is not tested yet.
-
-## Which class to use
-
-| Class | Use it when |
-| :--- | :--- |
-| `Engine` | The library should read keys and policy from your database and secrets store |
-| `Provisioning` | You set up keys, policies and partners, or export the live CBOM |
-| `Core` | Your application does its own input and output, and hands keys to the library |
-
-Failures throw `PqcaException` with a reason code and never include secrets. Create these objects in the request or worker that uses them: they cannot be used after `fork()`.
-
-The [tests](https://github.com/pqc-agility/pqc-agility-php/tree/main/tests) show database fields, files and messages. For settings, see [Configuration](../configuration/).

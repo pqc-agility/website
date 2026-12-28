@@ -223,4 +223,4 @@ Files ([files guide](../files/)) and sensitive values in logs (`protect_log_fiel
 | Field policy | `upsert_field_policy` | `upsert_field_policy` | `upsertFieldPolicy` | `upsertFieldPolicy` | `upsertFieldPolicy` |
 | Policy evaluation | `evaluate_policy` | `evaluate_policy` | `evaluatePolicy` | `evaluatePolicy` | `evaluatePolicy` |
 
-The complete setup runs in CI in every language as part of the [fields example](../fields/).
+The complete setup runs in CI as part of the [fields example](../fields/) in Rust, Python, PHP and Node.js, and in the Java package's tests.

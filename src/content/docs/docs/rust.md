@@ -4,10 +4,15 @@ description: Add the PQC Agility crates to your Rust project from crates.io.
 ---
 
 :::note
-Version `@VERSION@` is on [crates.io](https://crates.io/crates/pqc-agility-core). It is a beta: good for evaluation and prototypes, not for production data yet. You need Rust 1.89 or later.
+Version `@VERSION@` is on [crates.io](https://crates.io/crates/pqc-agility-core). It is a beta: good for evaluation and prototypes, not for production data yet.
 :::
 
-## Add it to your project
+## What you need
+
+* Rust 1.89 or later
+* A C compiler, for `pqc-agility-provider-aws-lc` (aws-lc-rs builds its C code); on Windows no assembler is needed
+
+## Install
 
 ```toml
 [dependencies]
@@ -28,6 +33,10 @@ API reference: [docs.rs/pqc-agility-core](https://docs.rs/pqc-agility-core/@VERS
 | `pqc-agility-secrets-vault`, `pqc-agility-secrets-aws` | Key material in Vault, OpenBao or AWS Secrets Manager |
 | `pqc-agility-keywrap-transit`, `pqc-agility-keywrap-awskms` | Wrapping keys in Vault Transit or AWS KMS |
 | `pqc-agility-objectstore-s3` | Protected files in S3-compatible storage |
+
+## First example
+
+[Algorithms without a database](../guides/core/) signs and checks a message with ML-DSA-65 and agrees on a shared secret with ML-KEM-768, with no database: the shortest complete Rust program.
 
 ## Working examples
 
