@@ -155,4 +155,8 @@ Use `text` (PostgreSQL) or `text`/`mediumtext` (MySQL) for ciphertext and signat
 * **JPA:** map the protected columns as `String` with `@Column(columnDefinition = "text")` or a `@Lob`, never with a short default length. Protect and open in the service layer, not in an `AttributeConverter`, because the record key must be known first.
 * **Envelope table with Spring:** write the business row and its envelopes in one `@Transactional` method; with a separate database, use an outbox table in the business database.
 
+## In Node.js
+
+* **Types:** `key_version` must be a number. `pg` returns `bigint` columns as strings, so pass `Number(row.key_version)`. With another driver, check what it returns for `bigint`.
+
 The same applies in every language: the library returns the stored form and takes it back; [your driver writes and reads it](../fields/).
