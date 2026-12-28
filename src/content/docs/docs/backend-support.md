@@ -37,7 +37,7 @@ A feature tested only against an emulator shows that our client speaks the API c
 | Pooler | Database | Status |
 | :--- | :--- | :--- |
 | PgBouncer 1.24.1, transaction mode | PostgreSQL 19 | Supported |
-| ProxySQL 3.0.13 | MySQL 8.4 | Supported; `0.1.0-beta.4` needs the setting in the configuration guide |
+| ProxySQL 3.0.13 | MySQL 8.4 | Supported |
 | ProxySQL | MariaDB | Not tested |
 
 ## 2. Secrets stores

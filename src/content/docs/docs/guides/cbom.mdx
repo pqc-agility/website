@@ -1,6 +1,6 @@
 ---
 title: Live CBOM
-description: Export which algorithms protect which data, as CycloneDX 1.6.
+description: "For data protected with PQC Agility: export which algorithms and keys protect it, as CycloneDX 1.6. It complements an inventory scan and does not replace it."
 ---
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Example from "../../../../components/Example.astro";
@@ -9,9 +9,20 @@ import py from "../../../../../pqc-agility-python/examples/cbom.py?raw";
 import php from "../../../../../pqc-agility-php/examples/cbom.php?raw";
 import node from "../../../../../pqc-agility-node/examples/cbom.mjs?raw";
 
-A cryptography bill of materials (CBOM) lists the cryptographic assets in use. Source-code scanners find the algorithms a program could call. The live CBOM is exported from the key metadata itself, so it lists what is actually configured: each key version, its algorithms, and its status. Feed it to an inventory tool, or compare exports over time during a migration.
+A cryptography bill of materials (CBOM) lists the cryptography an organization uses. There are two kinds, and you need both:
 
-By default the export groups keys by purpose and leaves out tenant identifiers.
+| | Inventory scan | Live CBOM from PQC Agility |
+| :--- | :--- | :--- |
+| **Covers** | Everything: connections, certificates, libraries, code | Only data your applications protect through PQC Agility |
+| **Shows** | The algorithms a program could use, on the day of the scan | The algorithms actually configured: each key version, its algorithms and status, and the cryptographic modules each service uses |
+| **Needs** | A scanner; no PQC Agility | PQC Agility in use, with keys and policies in its database |
+| **How** | [Make a cryptographic inventory](../../../protect-now/inventory/) | This page |
+
+So this export is not a scanner. Without PQC Agility it has nothing to report, and with it, it says nothing about TLS, certificates or other libraries. Files and log fields protected with `Core`, with keys the application supplies, are not in it either, because they are not under policy yet.
+
+What it adds is a record that changes as your keys change: feed it to the same inventory tool as your scans, or compare exports over time during a migration. It is CycloneDX 1.6 and contains no keys or secret locations. By default it groups keys by purpose and leaves out tenant identifiers; it names tenants or servers only if you ask.
+
+Each package exports it with `Provisioning` (`export_cbom`, `exportCbom` in PHP, Node.js and Java). The programs below run in CI:
 
 <Tabs syncKey="language">
 <TabItem label="Rust">

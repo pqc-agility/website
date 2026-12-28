@@ -64,7 +64,7 @@ With `"env_prefix": "PQCA_DB"`, the PostgreSQL connection reads:
 
 MySQL and MariaDB read the same variables.
 
-**TLS 1.3 in production.** Only TLS 1.3 has the post-quantum hybrid key exchange (X25519MLKEM768). Over TLS 1.2 the key exchange is classical, so traffic recorded today could be decrypted later. From the release after `0.1.0-beta.4`, the production profile connects with TLS 1.3 only, to the database, to Vault or OpenBao, and to AWS (`<prefix>_TLS_MIN_VERSION` of each). The S3 object store client uses TLS 1.3 only by default in every profile; `allow_tls12` is its opt-out. If a server cannot do TLS 1.3, set `1.2` for that connection and plan its upgrade. PostgreSQL, MySQL 8.4, MariaDB, and OpenBao all support TLS 1.3.
+**TLS 1.3 in production.** Only TLS 1.3 has the post-quantum hybrid key exchange (X25519MLKEM768). Over TLS 1.2 the key exchange is classical, so traffic recorded today could be decrypted later. The production profile connects with TLS 1.3 only, to the database, to Vault or OpenBao, and to AWS (`<prefix>_TLS_MIN_VERSION` of each). The S3 object store client uses TLS 1.3 only by default in every profile; `allow_tls12` is its opt-out. If a server cannot do TLS 1.3, set `1.2` for that connection and plan its upgrade. PostgreSQL, MySQL 8.4, MariaDB, and OpenBao all support TLS 1.3.
 
 ## Connections and pooling
 
@@ -87,15 +87,13 @@ Keep the result below the limit of the database (`max_connections`), with room f
 * **Let the cache work.** Keys stay in memory for `cache.key_ttl_seconds`, 300 by default. A longer time means fewer trips to the database, but another process can also keep using a revoked key for that long.
 * **Count the round trips.** The policy and the current key version are read each time. With the keys in memory, we measured these round trips to PostgreSQL:
 
-  | Operation | Version `0.1.0-beta.3` | Since `0.1.0-beta.4` |
-  | :--- | :--- | :--- |
-  | Protect a field, or search | 4 | 2 |
-  | Open a field | 2 | 1 |
+  | Operation | Round trips |
+  | :--- | :--- |
+  | Protect a field, or search | 2 |
+  | Open a field | 1 |
 
   With 5 ms of network delay, 2 round trips add about 10 ms. Keep the database in the same region as the application.
 * **Choose the timeout for the network.** `PQCA_DB_TIMEOUT_MS` limits connecting, waiting for a free connection, and waiting for each answer. One call can make several queries, so it can take longer than the timeout.
-
-  **Update to `0.1.0-beta.4` or later.** Our stress tests showed that earlier versions can wait much longer when the database is slow or stops answering.
 * **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data. See [When something fails](#when-something-fails).
 
 ### PgBouncer and ProxySQL
@@ -106,22 +104,14 @@ We tested both on 21 December 2026, with TLS on both sides and 64 clients at onc
 
 | Pooler | Database | Setup |
 | :--- | :--- | :--- |
-| PgBouncer 1.24.1, transaction mode | PostgreSQL 19 | Works with `0.1.0-beta.4` |
-| ProxySQL 3.0.13 | MySQL 8.4 | `0.1.0-beta.4` needs the setting below. Later versions work without it |
+| PgBouncer 1.24.1, transaction mode | PostgreSQL 19 | Works; set the query time limit below |
+| ProxySQL 3.0.13 | MySQL 8.4 | Works, no extra setting |
 
 * **Use TLS on both sides.** In production, the library requires it for its own connection. For PgBouncer, set `client_tls_sslmode = require` and `server_tls_sslmode = verify-full`. For ProxySQL, set `have_ssl=true` and, for each server, `use_ssl=1`.
 * **PgBouncer:** set the time limit for queries on the database user, because clients share sessions there:
 
   ```sql
   ALTER ROLE your_runtime_user SET statement_timeout = '5s';
-  ```
-
-* **ProxySQL with `0.1.0-beta.4`:** without this setting, each client keeps a database connection for itself. Run it in the ProxySQL admin interface:
-
-  ```sql
-  SET mysql-keep_multiplexing_variables='tx_isolation,transaction_isolation,version,max_allowed_packet';
-  LOAD MYSQL VARIABLES TO RUNTIME;
-  SAVE MYSQL VARIABLES TO DISK;
   ```
 
 * **Do not make the pooler's pool too small.** With 64 clients and 3 connections, some calls through ProxySQL took 2 seconds or longer.

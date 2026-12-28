@@ -82,7 +82,7 @@ We measured this on 21 December 2026 on GitHub's test machines, with an unoptimi
 
 ### Workerman, Swoole, AMPHP and FrankenPHP
 
-These servers keep PHP running between requests. Open one `Engine` or `Core` in each worker and use it for every request, so the database connection stays open too. Use the latest version: versions before `0.1.0-beta.3` slowly use more memory in such workers, and return errors after a database restart.
+These servers keep PHP running between requests. Open one `Engine` or `Core` in each worker and use it for every request, so the database connection stays open too.
 
 | Server | Where to open it | Good to know |
 | :--- | :--- | :--- |

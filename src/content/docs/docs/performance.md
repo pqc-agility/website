@@ -7,6 +7,15 @@ How fast is the library when it protects, opens and searches a field? How far do
 
 The tables of operations, times and algorithms below are from `0.1.0-beta.4`; the sections from [How far it scales](#how-far-it-scales) on are from `0.1.0-beta.5`.
 
+:::tip[In short]
+* **Under a millisecond per field** at the median, with the database on the same computer: about 30,000 opens and 12,000 to 15,000 protects a second with the shared key, and about 18,500 opens and 8,000 to 9,500 protects with the public-key envelope, on one 8-core computer.
+* **In your application, the network decides.** Protecting a field takes 2 round trips to PostgreSQL and opening one takes 1, so keep the database close and the `Engine` open.
+* **Python and PHP add little** with a few workers (0 to 22% fewer operations than Rust); in Python, scale with processes, not threads.
+* **Steady and correct over time:** 8 hours with every database connection cut every 30 minutes gave no wrong values in about 41.5 million rounds, recovered by itself, and did not leak memory. No errors up to 256 threads.
+
+The details follow, with how we measured.
+:::
+
 ## Three sets of algorithms
 
 All are meant to resist quantum computers. They differ in how the data key is obtained, in how a value is authenticated, and in strength. See [Terms we use](../concepts/#terms-we-use).
