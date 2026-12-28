@@ -78,6 +78,19 @@ The library brings no migrations of its own: you load the reference schema once,
    GRANT SELECT, INSERT, DELETE ON security_keys_dev.dev_secret_store TO app_keys;
    ```
 
+**On MySQL and MariaDB** the steps are the same with the files under `schema/mysql` (or `schema/mariadb`) and `pack.mysql.sql`. Each reference schema is a database there (`security_keys`, `security_subject_keys`, `security_keys_dev`), and a role works only once it is the user's default role:
+
+```sql
+CREATE USER 'app_runtime'@'%' IDENTIFIED BY '...' REQUIRE SSL;
+GRANT pqca_runtime TO 'app_runtime'@'%';
+SET DEFAULT ROLE pqca_runtime TO 'app_runtime'@'%';   -- MariaDB: ... FOR 'app_runtime'@'%'
+-- likewise app_keys with pqca_provisioning, app_policy with pqca_policy_admin
+GRANT SELECT ON security_keys_dev.dev_secret_store TO 'app_runtime'@'%';  -- development only
+GRANT SELECT, INSERT, DELETE ON security_keys_dev.dev_secret_store TO 'app_keys'@'%';
+```
+
+Set `"database": { "kind": "mysql" }` (or `"mariadb"`) in the configuration; `<prefix>_APP_SCHEMA` names your application's database.
+
 Each part then connects with its own user, under its own environment prefix (for example `PQCA_DB`, `PQCA_PROV`, `PQCA_POL`), as in the [guides](../guides/).
 
 ## Environment variables

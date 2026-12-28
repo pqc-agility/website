@@ -14,7 +14,9 @@ Each customer's values are protected under their own key, wrapped by a key-encry
 
 Retention rules come first: here the marketing email can be erased at once, while the tax ID must be kept until 2031 for anti-money-laundering record keeping. The request erases what it can now and defers the rest; a scheduled job completes it later.
 
-Running services hold resolved keys for `cache.key_ttl_seconds` (300 by default), so an erasure takes effect in them within that time. The example sets 0 so the effect shows at once.
+Running services hold resolved keys for `cache.key_ttl_seconds` (300 by default), so an erasure takes effect in them within that time: a value read in those minutes still opens, and after them it is refused with `key_not_found`. Wait that long before you check an erasure by hand or tell the person it is done. The example sets 0 so the effect shows at once.
+
+**What erasure covers, and what your application still does.** Destroying a person's key makes unreadable only the fields whose policy has `data_subject_scope: true` (Mode C). Fields protected with a shared purpose key, such as an email under `db.customer-contact`, are not affected: they still open, and a searchable field is still found by its blind index. For a full erasure, the application also deletes those values, or the row, and their blind indexes. The answer's `erased` list (and the scheduled job's, for deferred labels) names the labels destroyed, so the application knows which per-person fields are now unreadable.
 
 <Tabs syncKey="language">
 <TabItem label="Rust">
@@ -60,7 +62,7 @@ Each value stores a short check value for its customer's key, computed from the 
 
 Values written by `0.1.0-beta.4` and earlier have no check value. They still open while `subject_values.accept_v1` is `true`, the default until 1.0. A [rotation job](../rotation/) over the column rewrites them with the check value; re-wrapping the customers' keys alone does not.
 
-Before you set `accept_v1` to `false`, count the old values in each per-person column with `count_subject_values` (Python), `countSubjectValues` (PHP) or `RotationTarget::count_all_subject_values` (Rust). It checks only signatures: no customer key is unwrapped and nothing is decrypted, so it is safe to run on a live database. It returns:
+Before you set `accept_v1` to `false`, count the old values in each per-person column with `count_subject_values` (Python), `countSubjectValues` (PHP, Node.js, Java) or `RotationTarget::count_all_subject_values` (Rust). It checks only signatures: no customer key is unwrapped and nothing is decrypted, so it is safe to run on a live database. It returns:
 
 * `committed`: values with the check value.
 * `uncommitted`: old values. Run a rotation job over the column, then count again.
