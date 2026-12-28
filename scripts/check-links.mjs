@@ -22,4 +22,17 @@ for (const page of pages) {
   }
 }
 console.log(`links checked on ${pages.length} pages, ${broken} broken`);
-process.exit(broken ? 1 : 0);
+
+// Addresses outside this site depend on (scripts/protected-addresses.txt) must still answer.
+const protectedPaths = readFileSync("scripts/protected-addresses.txt", "utf8").split("\n")
+  .map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+let missing = 0;
+for (const p of protectedPaths) {
+  const file = join("dist", p.endsWith("/") ? join(p, "index.html") : p);
+  if (!existsSync(file)) {
+    console.error(`protected address missing: ${p}`);
+    missing++;
+  }
+}
+console.log(`protected addresses: ${protectedPaths.length}, ${missing} missing`);
+process.exit(broken || missing ? 1 : 0);

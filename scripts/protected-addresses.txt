@@ -1,0 +1,31 @@
+# Addresses that must keep answering: printed in released packages, READMEs and the
+# specification, or old addresses that now redirect. The build fails if one is missing.
+/
+/about/
+/contact/
+/docs/
+/docs/configuration/
+/docs/python/
+/docs/php/
+/docs/node/
+/docs/java/
+/docs/rust/
+/docs/guides/
+/docs/guides/fields/
+/docs/guides/messages/
+/docs/guides/erasure/
+/docs/guides/rotation/
+/docs/guides/core/
+/docs/guides/files/
+/docs/guides/cbom/
+/docs/guides/modes/
+/docs/guides/envelope/
+/docs/guides/storage/
+/docs/guides/policy/
+/protect-now/
+/protect-now/inventory/
+/stay-protected/
+/why-pqc/
+/schemas/wire-envelope-v1.schema.json
+/schemas/policy-data-pack-v1.schema.json
+/schemas/deployment-config-v1.schema.json

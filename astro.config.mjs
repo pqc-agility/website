@@ -11,12 +11,20 @@ export default defineConfig({
       title: "PQC Agility",
       description: "Post-quantum protection for connections today and for application data over the long term.",
       favicon: "/favicon.svg",
+      // Link previews (LinkedIn, X, Slack): one image for every page, from scripts/og-image.svg.
+      head: [
+        { tag: "meta", attrs: { property: "og:image", content: new URL("og.png", (process.env.SITE_URL ?? "https://pqcagility.dev") + (process.env.SITE_BASE ?? "/")).href } },
+        { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
+        { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
+        { tag: "meta", attrs: { property: "og:image:alt", content: "PQC Agility: protect today's data from tomorrow's quantum computers" } },
+        { tag: "meta", attrs: { name: "twitter:image", content: new URL("og.png", (process.env.SITE_URL ?? "https://pqcagility.dev") + (process.env.SITE_BASE ?? "/")).href } },
+      ],
       customCss: ["./src/styles/site.css"],
       components: { SiteTitle: "./src/components/SiteTitle.astro", Footer: "./src/components/Footer.astro" },
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/pqc-agility" }],
       editLink: { baseUrl: "https://github.com/pqc-agility/website/edit/main/" },
       sidebar: [
-        { label: "Why PQC", items: [{ slug: "why-pqc" }, { slug: "why-pqc/deadlines" }] },
+        { label: "Why PQC", items: [{ slug: "overview" }, { slug: "why-pqc" }, { slug: "why-pqc/deadlines" }] },
         { label: "Protect Now", items: [{ slug: "protect-now" }, { slug: "protect-now/checklist" }, { slug: "protect-now/cheat-sheet" }, { slug: "protect-now/cloud" }, { slug: "protect-now/inventory" }] },
         {
           label: "Stay Protected",

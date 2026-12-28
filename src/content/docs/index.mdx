@@ -7,8 +7,10 @@ hero:
   actions:
     - { text: Protect Now, link: ./protect-now/, icon: right-arrow, variant: primary }
     - { text: Stay Protected, link: ./stay-protected/, variant: secondary }
+    - { text: In 3 minutes, link: ./overview/, variant: minimal, icon: right-arrow }
 ---
 import Timeline from "../../components/Timeline.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 ## Two steps, in this order
 
@@ -21,6 +23,15 @@ import Timeline from "../../components/Timeline.astro";
 | **How to start** | One server. Change its configuration, check it, then move to the next | One sensitive field in one service. Learn from it, then decide what comes next |
 
 [Start with Protect Now](./protect-now/). It needs no library, and it stays in place when you add one. The library protects the data you choose to put through it. People signed in to your application with permission still see that data, as they should.
+
+## Where to start
+
+<CardGrid>
+  <LinkCard title="Leaders" description="The risk, the two steps, what exists today and how to start: a 3-minute read." href="./overview/" />
+  <LinkCard title="Architects" description="The long-term approach: what to protect, policy, modes and storage, and change over time." href="./stay-protected/" />
+  <LinkCard title="Developers" description="Install, sign a message, then run the full examples in your language: about 15 minutes." href="./docs/try-it/" />
+  <LinkCard title="Security, SRE and DevSecOps" description="Inventory, connection settings, key rotation, the live CBOM and evidence." href="./protect-now/inventory/" />
+</CardGrid>
 
 ## Deadlines, set and proposed
 

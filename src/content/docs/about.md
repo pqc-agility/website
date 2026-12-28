@@ -1,6 +1,6 @@
 ---
 title: About PQC Agility
-description: What the project is, what works today, and what does not yet.
+description: What the project is, what works today, and what is planned.
 tableOfContents: false
 ---
 
@@ -12,16 +12,16 @@ PQC Agility is an open-source library and specification for protecting applicati
 * Search on encrypted fields, and erasure of one person's data
 * The NIST algorithms ML-KEM, ML-DSA and SLH-DSA, and hybrids with classical algorithms
 * PostgreSQL, MySQL and MariaDB; Vault, OpenBao and AWS for keys
-* Rust, on crates.io; Node.js, on npm; PHP, on Packagist; and Python, built from source
+* Rust, on crates.io; Java, on Maven Central; Node.js, on npm; PHP, on Packagist; and Python, built from source
 
 Tests run against published NIST vectors, and the code that parses untrusted data is fuzzed.
 
-## What does not exist yet
+## Planned
 
-* An independent security review. We want one before version 1.0
-* A Python package on PyPI
-* Packages for .NET and Go, in that order
-* A stable format: details may change before 1.0
+* An independent security review, before version 1.0
+* Python on PyPI
+* Packages for .NET, then Go
+* A stable format with version 1.0; until then, details may change
 
 **Good for evaluation, prototypes and planning today. Not for production data yet.**
 

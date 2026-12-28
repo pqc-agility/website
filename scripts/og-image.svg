@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0b2f2b"/>
+  <rect x="0" y="0" width="1200" height="10" fill="#1f8f80"/>
+  <g transform="translate(80,80) scale(3)">
+    <rect width="32" height="32" rx="6" fill="#0c5a52"/>
+    <path d="M8 11h11m-3.500-3.500L19 11l-3.500 3.500M24 21H13m3.500-3.500L13 21l3.500 3.500" fill="none" stroke="#f4f8f6" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="200" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="56" font-weight="700" fill="#f4f8f6">PQC Agility</text>
+  <text x="80" y="300" font-family="DejaVu Sans, Arial, sans-serif" font-size="54" font-weight="700" fill="#f4f8f6">Protect today's data from</text>
+  <text x="80" y="370" font-family="DejaVu Sans, Arial, sans-serif" font-size="54" font-weight="700" fill="#f4f8f6">tomorrow's quantum computers</text>
+  <text x="80" y="450" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#a9e3d8">Post-quantum connections now. Application data protected by policy,</text>
+  <text x="80" y="492" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#a9e3d8">so algorithms can change again without rewriting code.</text>
+  <text x="80" y="570" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#f4f8f6">Open source · Rust · Java · Node.js · PHP · Python</text>
+  <text x="1120" y="570" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#a9e3d8">pqcagility.dev</text>
+</svg>
