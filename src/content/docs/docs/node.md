@@ -45,6 +45,99 @@ console.log(core.verify("ML-DSA-65", publicKey, "Changed", signature)); // false
 node sign.mjs
 ```
 
+## Protect your first column
+
+Your own program and database: protect a phone number, write it with [`pg`](https://www.npmjs.com/package/pg), find the row and open the value. With PostgreSQL:
+
+1. **Prepare the database** as in [Configuration](../configuration/#prepare-the-database): the schema, a user per part, and TLS.
+2. **Create your table** in your application's schema. The layout is explained in [Storing protected values](../guides/storage/).
+
+   ```sql
+   CREATE SCHEMA app;
+   CREATE TABLE app.customers (
+     customer_id uuid NOT NULL PRIMARY KEY,
+     org_id      uuid,
+     phone       text COLLATE "C",
+     phone_ds    text COLLATE "C",
+     phone_bi    varchar(150) COLLATE "C",
+     key_label   varchar(200) COLLATE "C" NOT NULL,
+     key_version bigint NOT NULL,
+     row_version bigint NOT NULL DEFAULT 1
+   );
+   CREATE INDEX idx_customers_phone_bi ON app.customers (phone_bi);
+   GRANT USAGE ON SCHEMA app TO app_runtime;
+   GRANT SELECT, INSERT, UPDATE ON app.customers TO app_runtime;
+   ```
+
+3. **Install and configure.** `npm install @pqc-agility/pqc-agility pg`. Put the [configuration file](../guides/fields/) in `pqca.json` and the variables in `.env`, one set per part: `PQCA_DB_*` for the application, `PQCA_PROV_*` for keys, `PQCA_POL_*` for policy.
+4. **Run it** with `node --env-file=.env first-column.mjs`:
+
+```js title="first-column.mjs"
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import pg from "pg";
+import { Actor, Engine, Provisioning } from "@pqc-agility/pqc-agility";
+
+const config = JSON.parse(await readFile("pqca.json", "utf8"));
+const as = (prefix) => ({ ...config, database: { ...config.database, env_prefix: prefix } });
+const org = randomUUID(); // the tenant
+const actor = new Actor(randomUUID(), randomUUID(), "CHG-1001");
+
+// ---- Once, by the people who manage keys: a policy profile, a key, and the column's policy.
+{
+  await using policy = await Provisioning.open(as("PQCA_POL"));
+  await policy.assignProfile("NIST_FIPS", "2026-01-01", actor, { orgId: org });
+  await using keys = await Provisioning.open(as("PQCA_PROV"));
+  await keys.addKeyVersion("customer-pii", actor, {
+    orgId: org, dsAlgorithm: "HMAC-SHA512", blindIndexAlgorithm: "HMAC-SHA512",
+  });
+  await keys.upsertFieldPolicy(actor, {
+    service_name: "customer-service", table_name: "customers", column_name: "phone",
+    classification: "sensitive_searchable", key_label: "customer-pii",
+    blind_index_mode: "standalone", normalization_rule: "exact",
+  });
+}
+
+// ---- The application.
+await using engine = await Engine.open(config);
+const db = new pg.Client({
+  host: process.env.PQCA_DB_HOST, port: process.env.PQCA_DB_PORT,
+  database: process.env.PQCA_DB_DATABASE,
+  user: process.env.PQCA_DB_USER, password: process.env.PQCA_DB_PASSWORD,
+  ssl: { ca: await readFile(process.env.PQCA_DB_CA_FILE) },
+});
+await db.connect();
+
+// Phone numbers: search compares exactly, so bring every number to one form first (E.164).
+const e164 = (phone) => phone.replace(/[\s().-]/g, "");
+
+// Protect, then write the stored form into the row's columns.
+const id = randomUUID();
+const stored = await engine.protectField("customers", "phone", [id], e164("+91 98765 43210"),
+  { orgId: org, rowVersion: 1 });
+await db.query(
+  `INSERT INTO app.customers (customer_id, org_id, phone, phone_ds, phone_bi, key_label, key_version, row_version)
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+  [id, org, stored.ciphertext, stored.signature, stored.blind_index, stored.key_label, stored.key_version, 1]);
+
+// Find the row by phone number, written another way.
+const search = await engine.blindIndexQuery("customers", "phone", e164("+91 9876 543 210"), { orgId: org });
+const { rows } = await db.query(
+  `SELECT customer_id, row_version, org_id, key_label, key_version,
+          phone AS ciphertext, phone_ds AS signature, phone_bi AS blind_index
+   FROM app.customers WHERE org_id = $1 AND phone_bi = ANY($2)`, [org, search]);
+
+// Open: the stored form holds only its own properties; the row's key and version go alongside.
+const { customer_id, row_version, ...value } = rows[0];
+const phone = await engine.openField("customers", "phone", [customer_id], value, { rowVersion: row_version });
+console.log(`customer ${customer_id}: ${phone}`);
+await db.end();
+```
+
+It prints the customer's ID and `+919876543210`. The first block sets up the key and the column's policy; in a real deployment the people who manage keys run it once, and the application only opens an `Engine`.
+
+**If the first call fails** with `store_unavailable`, check that the server accepts TLS and that `PQCA_DB_CA_FILE` names the authority that signed its certificate: the library does not connect without TLS. For a local server without a certificate, `PQCA_DB_REQUIRE_TLS=false` works in the development profile.
+
 ## Working examples
 
 The [guides](../guides/) show a complete Node.js program for each workflow: fields and search, the public-key envelope, erasure, key rotation, messages between organizations, the live CBOM, files, and the algorithms on their own. CI runs every one of them against PostgreSQL. In the [repository](https://github.com/pqc-agility/pqc-agility-node), run them with `examples/run.sh`.
@@ -52,7 +145,7 @@ The [guides](../guides/) show a complete Node.js program for each workflow: fiel
 ## In applications
 
 * **Express, Fastify, Nest:** open one `Engine` when the process starts and pass it to your routes; close it on shutdown (`await engine.close()`). Express 5 and Fastify send a rejected `PqcaError` to the error handler, so a tampered value can become a 422 response with its `reason`.
-* **Reading the stored form back with `pg`:** `pg` returns a `bigint` column as a string, such as `"3"`. The library accepts `key_version` and `row_version` as a number or a string of digits, so the row can be passed as it comes.
+* **Reading the stored form back with `pg`:** select the [stored form's properties](../guides/storage/#the-stored-form) by name, as above. `pg` returns a `bigint` column as a string, such as `"3"`; the library accepts `key_version` and `row_version` either way.
 * **Configuration from a file:** `JSON.parse(await readFile("pqca.json", "utf8"))`, then `Engine.open(config)`. Each part connects under its own environment prefix (`database.env_prefix`).
 
 ## Which class to use

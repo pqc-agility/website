@@ -13,7 +13,44 @@ import java from "../../../../../pqc-agility-java/examples/Fields.java?raw";
 
 A customer's email address in PostgreSQL. Setup, done once by the provisioning service: a policy profile for the tenant, a key version, and a field policy. Then the application protects the email before it writes the row, finds the row by email through the blind index, and opens the value it reads back. A value copied to another row is refused, because the row's key is part of what is signed. The columns the stored form goes into are in [storing protected values](../storage/).
 
-Everything starts from one [configuration file](../../configuration/). Each part connects as its own database user, with only the rights it needs: policy administration, provisioning, and the application.
+Everything starts from one [configuration file](../../configuration/). Each part connects as its own database user, with only the rights it needs: policy administration, provisioning, and the application. The examples use this file, `config/development.json`:
+
+```json
+{
+  "config_version": 1,
+  "profile": "development",
+  "service_name": "customer-service",
+  "database": { "kind": "postgresql", "env_prefix": "PQCA_DB" },
+  "secrets": { "kind": "dev_database" }
+}
+```
+
+and these variables, one set per part. `examples/run.sh` sets them for its own database; for yours, use your host and users ([preparing the database](../../configuration/#prepare-the-database)):
+
+```bash
+# The application (Engine)
+PQCA_DB_HOST=localhost
+PQCA_DB_PORT=5432
+PQCA_DB_DATABASE=pqca
+PQCA_DB_USER=app_runtime
+PQCA_DB_PASSWORD=...
+PQCA_DB_CA_FILE=/path/to/ca.crt
+PQCA_DB_APP_SCHEMA=app
+PQCA_DB_ACTOR_ID=0190f1a2-0000-7000-8000-000000000001
+# Provisioning (PQCA_PROV_*) and policy administration (PQCA_POL_*): the same settings,
+# with app_keys and app_policy as the users.
+```
+
+**Normalization: how search compares.** A searchable field's policy names a `normalization_rule`, applied to the value before its blind index is made, when protecting and when searching:
+
+| Rule | What it does | Suits |
+| :--- | :--- | :--- |
+| `exact` | Nothing | Identifiers already in one form |
+| `nfc` | Unicode Normalization Form C | Names typed on different systems |
+| `nfc_trim` | NFC, then leading and trailing spaces removed | Values where case matters |
+| `nfc_trim_lower` | NFC, trim, then lowercase | Email addresses |
+
+None of them removes spaces inside a value. Bring such values to one form in your application before protecting and before searching: phone numbers to E.164 (`+919876543210`), so `+91 98765 43210` and `+91 9876 543 210` find the same row.
 
 <Tabs syncKey="language">
 <TabItem label="Rust">

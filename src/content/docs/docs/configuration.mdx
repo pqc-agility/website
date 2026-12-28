@@ -52,14 +52,31 @@ Every key change is recorded in an audit log, and each entry includes the hash o
 
 The library brings no migrations of its own: you load the reference schema once, like any other schema your application depends on. For PostgreSQL (MySQL and MariaDB: the same files under `schema/mysql`):
 
-1. **Get the files** from the [specification](https://github.com/pqc-agility/spec): `schema/postgresql/01_*.sql` to `09_*.sql`, and the newest policy pack, `policy-packs/core/<version>/pack.postgresql.sql`. Load `06_dev_only.sql` only where you use the development key store.
-2. **Load them in that order**, as a database administrator:
+**TLS first.** The library connects to the database only over TLS, and checks the server's certificate against `<prefix>_CA_FILE` (or the system's store). Give the server a certificate (in PostgreSQL, `ssl = on` with `ssl_cert_file` and `ssl_key_file`) before you start. A server without TLS fails the first call with `store_unavailable`. For a local server in the development profile only, `<prefix>_REQUIRE_TLS=false` turns the requirement off.
+
+1. **Get the files** from the [specification](https://github.com/pqc-agility/spec), at the commit `@VERSION@` was built with, and create the database:
 
    ```bash
-   for f in schema/postgresql/0*.sql policy-packs/core/2026.12.6/pack.postgresql.sql; do
-     psql -v ON_ERROR_STOP=1 -d pqca -f "$f"
-   done
+   git clone https://github.com/pqc-agility/spec.git
+   cd spec
+   git checkout @SPEC_COMMIT@
+   createdb pqca
    ```
+
+2. **Load them in this order**, as a database administrator. The newest policy pack is the highest version under `policy-packs/core/`:
+
+   ```bash
+   for f in 01_security_keys_core 02_policy 03_operations 04_erasure \
+            05_seed_algorithm_registry 08_history 09_roles_and_grants; do
+     psql -v ON_ERROR_STOP=1 -d pqca -f "schema/postgresql/$f.sql"
+   done
+   psql -v ON_ERROR_STOP=1 -d pqca -f policy-packs/core/2026.12.6/pack.postgresql.sql
+
+   # Development only: the key store that keeps secrets in the database.
+   psql -v ON_ERROR_STOP=1 -d pqca -f schema/postgresql/06_dev_only.sql
+   ```
+
+   `07_application_templates.sql` is not loaded here: it holds templates for your application's own schema (the envelope table, the tables that guard messages against replay, and an example table). Copy what you use into your schema.
 
 3. **Create one login user per part.** The schema creates roles without login, each with only the rights that part needs:
 
@@ -70,7 +87,14 @@ The library brings no migrations of its own: you load the reference schema once,
    CREATE USER app_erasure  PASSWORD '...' IN ROLE pqca_erasure_operator;  -- if you use erasure
    ```
 
-4. **Grant the rest.** Your own tables, as for any application user: rotation rewrites their protected columns with the runtime user's rights. In development only, the key store:
+4. **Grant the rest.** Your own tables, as for any application user: rotation rewrites their protected columns with the runtime user's rights. For example (the table itself is in [Storing protected values](../guides/storage/)):
+
+   ```sql
+   GRANT USAGE ON SCHEMA app TO app_runtime;
+   GRANT SELECT, INSERT, UPDATE ON app.customers TO app_runtime;
+   ```
+
+   In development only, the key store:
 
    ```sql
    GRANT USAGE ON SCHEMA security_keys_dev TO app_runtime, app_keys;

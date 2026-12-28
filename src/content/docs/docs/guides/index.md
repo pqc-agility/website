@@ -40,7 +40,7 @@ The database and its network are removed when the script ends. The example "Algo
 
 ### Python, PHP, Node.js and Java
 
-Each repository has `examples/run.sh`, which starts PostgreSQL 19 with TLS in a container, runs each example as its own database user, and removes the container. You need Docker or nerdctl.
+Each repository has `examples/run.sh`, which starts PostgreSQL 19 with TLS in a container, runs each example as its own database user, and removes the container. You need Git, Docker or nerdctl, and the language itself on your computer (Python, PHP, Node.js or Java): the examples run there, only the database runs in a container. They run in CI on Linux; on Windows, run them from Git Bash or WSL 2.
 
 * Python: in a clone with submodules, with the package's test requirements installed (see [Build from source](../python/#build-from-source)), run `PQCA_LIBRARY=/path/to/libpqc_agility.so examples/run.sh`. The library is the one from the [Rust release](../python/#install), or your own build.
 * PHP: run `composer install` and `vendor/bin/pqca-install` in the repository (`@VERSION@`, the version on Packagist), then `examples/run.sh`.

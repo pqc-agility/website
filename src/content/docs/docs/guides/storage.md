@@ -58,7 +58,33 @@ Use these names where they fit. They are those of the [reference schema](https:/
 | `<column>_bi` | The blind index | Default `bi_column` when the field is `searchable` |
 | `<column>_key_label`, `<column>_key_version` | Label and version of a field whose label differs from the row's | Name them in `label_column` and `version_column` |
 | `data_subject_id` | The person, for Mode C fields | `subject_column`, when the table has Mode C fields |
-| `row_version` | Optimistic locking, signed with every value of the row | `row_version_column`, when your application passes `row_version` as it protects values |
+| `row_version` | The row's version for optimistic locking; signed with the row's values when your application passes it | `row_version_column`, when your application passes `row_version` as it protects values |
+
+## The stored form
+
+Protecting a value returns an object (a dictionary or map in some languages) with these properties. Write each into its column; to open, pass back an object with the same properties, read from the row:
+
+| Property | Inline column | Type | Empty when |
+| :--- | :--- | :--- | :--- |
+| `ciphertext` | `<column>` | Text | Never |
+| `signature` | `<column>_ds` | Text: the signature or MAC | Never |
+| `blind_index` | `<column>_bi` | Text | The field is not searchable (`null`) |
+| `key_label` | `key_label`, or `<column>_key_label` | Text | Never |
+| `key_version` | `key_version`, or `<column>_key_version` | Integer; a string of digits is accepted back | Never |
+| `org_id` | `org_id` | UUID | Keys not per tenant (`null`) |
+| `row_version` | `row_version` | Integer | No row version was passed (`null`) |
+
+**Pass only these properties.** An object with any other key, such as the row's `customer_id`, is refused (`value_malformed`), so a value is never opened with something the library did not write. Name the columns in the query, with the property names as aliases:
+
+```sql
+SELECT customer_id, row_version, org_id, key_label, key_version,
+       email AS ciphertext, email_ds AS signature, email_bi AS blind_index
+FROM customers WHERE customer_id = $1;
+```
+
+then pass the row without `customer_id`. Properties that are `null` or left out are treated alike.
+
+**The row version.** To have a stale value refused, keep a version in the row, add one on every update, and pass it when you protect and when you open (`row_version` in Rust and Python, `rowVersion` in PHP, Node.js and Java). It is then part of what is signed: a value opens only with the version it was written with, so an older copy of the row does not open after an update. Without it, the stored form's `row_version` is `null` and the column is not part of the signature; leave the column to its default.
 
 The envelope table's names are fixed by its template: `key_label`, `key_version`, `ciphertext_value`, `value_ds`, `value_bi`.
 
@@ -157,6 +183,7 @@ Use `text` (PostgreSQL) or `text`/`mediumtext` (MySQL) for ciphertext and signat
 
 ## In Node.js
 
-* **Types:** `pg` returns `bigint` columns as strings, such as `"3"`. The library accepts `key_version` and `row_version` as a number or as a string of digits, so pass the row as it comes; anything else in the string is refused.
+* **Types:** `pg` returns `bigint` columns as strings, such as `"3"`. The library accepts `key_version` and `row_version` as a number or as a string of digits, so these need no conversion. Select the [stored form's properties](#the-stored-form) by name; a whole row (`SELECT *`) is refused.
+* **A complete program** with `pg`: [Protect your first column](../../node/#protect-your-first-column).
 
 The same applies in every language: the library returns the stored form and takes it back; [your driver writes and reads it](../fields/).
