@@ -27,7 +27,7 @@ Step 1 needs no library and is worth doing now. [Protect Now](../protect-now/), 
 
 An open-source library and specification for step 2. Applications call it to encrypt, sign and later check sensitive values; it never asks them to name an algorithm. Security teams choose algorithms in policy, and every stored value records which key protected it, so old and new values work side by side while you change.
 
-* **Today:** version `@VERSION@`, the same core in Rust, Java, Node.js and PHP, and Python built from source; PostgreSQL, MySQL and MariaDB; keys in Vault, OpenBao or AWS. Tested against NIST's published test vectors, on every change.
+* **Today:** version `@VERSION@`, a beta. One core, written in Rust, does all the cryptography; packages for Java, Node.js and PHP call it, and so does Python, which you build from source until it is on PyPI. It works with PostgreSQL, MySQL and MariaDB, and keeps keys in HashiCorp Vault, OpenBao or AWS. Every change is checked against the test values NIST publishes for its algorithms.
 * **Beta:** good for evaluation, prototypes and planning. Not for production data yet: an independent security review is still to come, and formats may change before version 1.0.
 * **Not:** a certified product, or a service with support contracts. It is a personal open-source project, free to use under Apache 2.0, with questions answered on GitHub as time allows. [About](../about/)
 
