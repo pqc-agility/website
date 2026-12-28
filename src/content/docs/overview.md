@@ -1,6 +1,6 @@
 ---
 title: PQC Agility in 3 minutes
-description: For leaders and anyone new to it: the risk, the two steps, what PQC Agility is, what exists today, and how to start.
+description: "For leaders and anyone new to it: the risk, the two steps, what PQC Agility is, what exists today, and how to start."
 sidebar: { label: In 3 minutes }
 tableOfContents: false
 ---
