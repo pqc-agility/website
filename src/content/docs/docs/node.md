@@ -4,7 +4,7 @@ description: Install PQC Agility for Node.js with npm and run a first example.
 ---
 
 :::note
-Version `0.1.0-beta.8` is on [npm](https://www.npmjs.com/package/@pqc-agility/pqc-agility), published with provenance. It is a beta: good for evaluation and prototypes, not for production data yet.
+Version `@VERSION@` is on [npm](https://www.npmjs.com/package/@pqc-agility/pqc-agility), published with provenance. It is a beta: good for evaluation and prototypes, not for production data yet.
 :::
 
 ## What you need

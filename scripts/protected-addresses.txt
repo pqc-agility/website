@@ -29,3 +29,11 @@
 /schemas/wire-envelope-v1.schema.json
 /schemas/policy-data-pack-v1.schema.json
 /schemas/deployment-config-v1.schema.json
+# Merged pages: the old addresses redirect
+/protect-now/summary/
+/protect-now/checklist/
+/protect-now/cheat-sheet/
+/stay-protected/summary/
+/stay-protected/checklist/
+/stay-protected/cheat-sheet/
+/overview/

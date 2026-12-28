@@ -1,11 +1,20 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import { remarkVersions } from "./src/versions.mjs";
 
 // SITE_URL and SITE_BASE can override the address, for example for a preview under a sub-path.
 export default defineConfig({
   site: process.env.SITE_URL ?? "https://pqcagility.dev",
   base: process.env.SITE_BASE ?? "/",
   trailingSlash: "always",
+  markdown: { remarkPlugins: [remarkVersions] },
+  // Old addresses, kept answering after pages were merged.
+  redirects: {
+    "/protect-now/checklist/": "/protect-now/summary/",
+    "/protect-now/cheat-sheet/": "/protect-now/summary/",
+    "/stay-protected/checklist/": "/stay-protected/summary/",
+    "/stay-protected/cheat-sheet/": "/stay-protected/summary/",
+  },
   integrations: [
     starlight({
       title: "PQC Agility",
@@ -24,26 +33,32 @@ export default defineConfig({
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/pqc-agility" }],
       editLink: { baseUrl: "https://github.com/pqc-agility/website/edit/main/" },
       sidebar: [
-        { label: "Why PQC", items: [{ slug: "overview" }, { slug: "why-pqc" }, { slug: "why-pqc/deadlines" }] },
-        { label: "Protect Now", items: [{ slug: "protect-now" }, { slug: "protect-now/checklist" }, { slug: "protect-now/cheat-sheet" }, { slug: "protect-now/cloud" }, { slug: "protect-now/inventory" }] },
+        { label: "Start here", items: [{ slug: "overview" }, { slug: "why-pqc" }, { slug: "why-pqc/deadlines" }] },
+        { label: "Protect Now", items: [{ slug: "protect-now" }, { slug: "protect-now/summary" }, { slug: "protect-now/cloud" }, { slug: "protect-now/inventory" }] },
         {
           label: "Stay Protected",
           items: [
             { slug: "stay-protected" },
-            { slug: "stay-protected/checklist" },
-            { slug: "stay-protected/cheat-sheet" },
+            { slug: "stay-protected/summary" },
             { slug: "stay-protected/long-term-options" },
-            { slug: "stay-protected/banking" },
-            { slug: "stay-protected/healthcare" },
-            { slug: "stay-protected/aerospace" },
-            { slug: "stay-protected/defence" },
-            { slug: "stay-protected/critical-infrastructure" },
-            { slug: "stay-protected/other-sectors" },
             { slug: "stay-protected/privacy" },
+            {
+              label: "By sector",
+              collapsed: true,
+              items: [
+                { slug: "stay-protected/banking" },
+                { slug: "stay-protected/healthcare" },
+                { slug: "stay-protected/aerospace" },
+                { slug: "stay-protected/defence" },
+                { slug: "stay-protected/critical-infrastructure" },
+                { slug: "stay-protected/other-sectors" },
+              ],
+            },
           ],
         },
         {
           label: "Docs",
+          collapsed: true,
           items: [
             { slug: "docs" },
             { slug: "docs/concepts" },
@@ -62,6 +77,7 @@ export default defineConfig({
         },
         {
           label: "Guides",
+          collapsed: true,
           items: [
             { slug: "docs/guides" },
             { slug: "docs/guides/policy" },

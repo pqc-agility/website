@@ -4,7 +4,7 @@ description: PQC Agility for Java on Maven Central - install, what works, framew
 ---
 
 :::note
-Version `0.1.0-beta.8` is on [Maven Central](https://central.sonatype.com/artifact/dev.pqcagility/pqc-agility) under `dev.pqcagility`, every file signed. It is a beta: good for evaluation and prototypes, not for production data yet. Source: [GitHub](https://github.com/pqc-agility/pqc-agility-java).
+Version `@VERSION@` is on [Maven Central](https://central.sonatype.com/artifact/dev.pqcagility/pqc-agility) under `dev.pqcagility`, every file signed. It is a beta: good for evaluation and prototypes, not for production data yet. Source: [GitHub](https://github.com/pqc-agility/pqc-agility-java).
 :::
 
 ## Install
@@ -13,8 +13,8 @@ Two dependencies: the API, and the Rust core's C library for the platforms you r
 
 ```kotlin
 dependencies {
-  implementation("dev.pqcagility:pqc-agility:0.1.0-beta.8")
-  runtimeOnly("dev.pqcagility:pqc-agility-native-linux-x64-gnu:0.1.0-beta.8")
+  implementation("dev.pqcagility:pqc-agility:@VERSION@")
+  runtimeOnly("dev.pqcagility:pqc-agility-native-linux-x64-gnu:@VERSION@")
 }
 ```
 
@@ -24,12 +24,12 @@ With Maven:
 <dependency>
   <groupId>dev.pqcagility</groupId>
   <artifactId>pqc-agility</artifactId>
-  <version>0.1.0-beta.8</version>
+  <version>@VERSION@</version>
 </dependency>
 <dependency>
   <groupId>dev.pqcagility</groupId>
   <artifactId>pqc-agility-native-linux-x64-gnu</artifactId>
-  <version>0.1.0-beta.8</version>
+  <version>@VERSION@</version>
   <scope>runtime</scope>
 </dependency>
 ```

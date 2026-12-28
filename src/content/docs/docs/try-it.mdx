@@ -59,6 +59,46 @@ var_dump($core->verify('ML-DSA-65', $key['public'], 'Changed', $signature)); // 
 Run it with `php sign.php`. More: [PHP](../php/).
 
 </TabItem>
+<TabItem label="Java">
+
+Java 17 or later, with Gradle (Maven: the same two dependencies, see [Java](../java/)):
+
+```kotlin title="build.gradle.kts"
+plugins { application }
+repositories { mavenCentral() }
+dependencies {
+  implementation("dev.pqcagility:pqc-agility:@VERSION@")
+  runtimeOnly("dev.pqcagility:pqc-agility-native-linux-x64-gnu:@VERSION@") // your platform
+}
+application {
+  mainClass.set("Sign")
+  applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED") // Java 22 and later: no warning
+}
+```
+
+```java title="src/main/java/Sign.java"
+import dev.pqcagility.Core;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+public class Sign {
+  public static void main(String[] args) {
+    try (Core core = new Core(Map.of("config_version", 1, "profile", "development"))) {
+      Core.KeyPair key = core.generateKey("ML-DSA-65");
+      byte[] hello = "Hello".getBytes(StandardCharsets.UTF_8);
+      byte[] signature = core.sign("ML-DSA-65", key.privateKey(), hello);
+
+      System.out.println(core.verify("ML-DSA-65", key.publicKey(), hello, signature)); // true
+      System.out.println(core.verify("ML-DSA-65", key.publicKey(),
+          "Changed".getBytes(StandardCharsets.UTF_8), signature));                     // false
+    }
+  }
+}
+```
+
+Run it with `gradle run`. More: [Java](../java/).
+
+</TabItem>
 <TabItem label="Python">
 
 The package is not on PyPI yet, so this takes longer: [build it from source](../python/), which ends with a first program.
