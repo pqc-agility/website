@@ -12,6 +12,15 @@ Version `@VERSION@` is on [Packagist](https://packagist.org/packages/pqc-agility
 * PHP 8.3 to 8.6, 64-bit, with the `ffi`, `json`, `zlib` and `openssl` extensions
 * Linux (x86-64 or ARM64) with glibc 2.28 or later, or Alpine Linux; macOS; or Windows (x86-64)
 
+The official Docker images include `json`, `zlib` and `openssl` but not FFI; add it, with your database driver, in your Dockerfile:
+
+```dockerfile
+RUN apt-get update && apt-get install -y libffi-dev libpq-dev \
+ && docker-php-ext-install ffi pdo_pgsql && docker-php-ext-enable opcache
+```
+
+On the Alpine images: `apk add libffi-dev postgresql-dev` before the same `docker-php-ext-install`.
+
 ## Install
 
 ```bash
@@ -52,14 +61,15 @@ php sign.php
 
 ## Working examples
 
-The [guides](../guides/) show a complete PHP program for each workflow: fields and search, the public-key envelope, messages between organizations, the live CBOM, files, and the algorithms on their own. CI runs every one of them against PostgreSQL. In the [repository](https://github.com/pqc-agility/pqc-agility-php), run them with `examples/run.sh`. Erasure and key rotation are not in PHP yet.
+The [guides](../guides/) show a complete PHP program for each workflow: fields and search, the public-key envelope, erasure, key rotation, messages between organizations, the live CBOM, files, and the algorithms on their own. CI runs every one of them against PostgreSQL. In the [repository](https://github.com/pqc-agility/pqc-agility-php), run them with `examples/run.sh`.
 
 ## Which class to use
 
 | Class | Use it when |
 | :--- | :--- |
 | `Engine` | The library should read keys and policy from your database and secrets store |
-| `Provisioning` | You set up keys, policies and partners, or export the live CBOM |
+| `Provisioning` | You set up keys, policies and partners, run rotation jobs, or export the live CBOM |
+| `Erasure` | You manage retention rules, legal holds and erasure requests |
 | `Core` | Your application does its own input and output, and hands keys to the library |
 
 Failures throw `PqcaException` with a reason code and never include secrets. Create these objects in the request or worker that uses them: they cannot be used after `fork()`.
@@ -76,6 +86,18 @@ opcache.preload_user=www-data
 ```
 
 PHP does not support preloading on Windows.
+
+Without preloading, a web request fails with `unsupported: PHP allows FFI here only in preloaded files`. The command line needs no preloading, so setup scripts and workers run as they are.
+
+**During development**, PHP's built-in server preloads the same way:
+
+```bash
+php -d opcache.enable=1 -d opcache.enable_cli=1 \
+    -d opcache.preload=vendor/pqc-agility/pqc-agility/preload.php -d opcache.preload_user="$USER" \
+    -S 127.0.0.1:8080 -t public
+```
+
+**Configuration from a file:** `new Engine(json_decode(file_get_contents('pqca.json'), true, flags: JSON_THROW_ON_ERROR))`. Each part connects under its own environment prefix (`database.env_prefix`). PDO returns `bigint` columns as integers, so the stored form goes back to `openField` as read.
 
 ### PHP-FPM with nginx
 
