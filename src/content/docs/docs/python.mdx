@@ -6,27 +6,45 @@ import { Code } from "@astrojs/starlight/components";
 import core from "../../../../pqc-agility-python/examples/core.py?raw";
 
 :::note
-The package is not on PyPI yet. For now, build it from source. You need Git, Python 3.12 or 3.14, Rust 1.89 or later and a C compiler.
+The package is not on PyPI yet. Until it is, install it from GitHub and add the Rust core's library from its release, as below. You need Python 3.10 or later; no Rust and no C compiler.
 :::
 
-## Build
+## Install
+
+Into your application's virtual environment, the package at the `0.1.0b8` commit:
+
+```bash
+pip install https://github.com/pqc-agility/pqc-agility-python/archive/728a91d1783d4e3a1994ae0de6be387dd5ebf916.zip
+```
+
+Then the core's library from the [Rust release](https://github.com/pqc-agility/pqc-agility-rust/releases/tag/v@VERSION@), checked against its SHA-256 (Linux x86-64 shown; the release lists the other platforms):
+
+```bash
+base=https://github.com/pqc-agility/pqc-agility-rust/releases/download/v@VERSION@
+file=pqc-agility-c-@VERSION@-x86_64-linux-gnu.tar.gz
+curl -fsSLO "$base/$file" && curl -fsSLO "$base/SHA256SUMS"
+sha256sum --check --ignore-missing SHA256SUMS
+mkdir -p pqca-lib && tar xzf "$file" -C pqca-lib --strip-components=1
+export PQCA_LIBRARY="$PWD/pqca-lib/libpqc_agility.so"
+```
+
+The file is `libpqc_agility.so` on Linux, `libpqc_agility.dylib` on macOS and `pqc_agility.dll` on Windows. Set `PQCA_LIBRARY` wherever the application runs, for example in its service file or container image.
+
+## Build from source
+
+To work on the package itself, or for a platform the release does not cover. You need Git, Python 3.12 or 3.14, Rust 1.89 or later and a C compiler.
 
 ```bash
 git clone --recurse-submodules https://github.com/pqc-agility/pqc-agility-python.git
 cd pqc-agility-python
-cargo build --locked --manifest-path rust/Cargo.toml -p pqc-agility-ffi
+cargo build --locked --release --manifest-path rust/Cargo.toml -p pqc-agility-ffi
 python3 -m venv .venv
 .venv/bin/pip install --require-hashes -r requirements-test.txt
+export PYTHONPATH="$PWD/src"
+export PQCA_LIBRARY="$PWD/rust/target/release/libpqc_agility.so"
 ```
 
 If pip reports a hash mismatch, your combination of Python version and system is not in the pinned list yet. Python 3.12 is covered on Linux, macOS and Windows, and 3.14 on Linux x86-64.
-
-Point Python at the package and the library. The file is `libpqc_agility.so` on Linux, `libpqc_agility.dylib` on macOS and `pqc_agility.dll` on Windows.
-
-```bash
-export PYTHONPATH="$PWD/src"
-export PQCA_LIBRARY="$PWD/rust/target/debug/libpqc_agility.so"
-```
 
 ## First example
 
@@ -43,10 +61,15 @@ The [guides](../guides/) show a complete Python program for each workflow: field
 | Class | Use it when |
 | :--- | :--- |
 | `Engine` | The library should read keys and policy from your database and secrets store |
-| `Provisioning` | You set up keys, policies and partners |
+| `Provisioning` | You set up keys, policies and partners, run rotation jobs, or export the live CBOM |
+| `Erasure` | You manage retention rules, legal holds and erasure requests |
 | `Core` | Your application does its own input and output, and hands keys to the library |
 
 Calls block. In asyncio programs, use `asyncio.to_thread`. Failures raise `PqcaError` with a reason code and never include secrets.
+
+Plaintext goes in as `bytes` and comes back as `bytes`: `engine.protect_field("customers", "email", [customer_id], email.encode())`, then `.decode()` after `open_field`. Handles close with `close()` or `with`.
+
+**FastAPI:** open one `Engine` in the `lifespan` handler and close it there. Declare the routes that call it with `def`, not `async def`: FastAPI then runs them in its thread pool, so a call that waits for the database does not stop the event loop. An `@app.exception_handler(PqcaError)` can turn a refused value into a 422 response with its `reason`.
 
 To serve many calls at once, use several processes, such as Gunicorn or uWSGI workers, each with its own `Engine`. Python runs one thread at a time, so threads sharing one `Engine` stop gaining at about 4: in [our measurements](../performance/#python-and-php), they levelled off at 6,000 to 9,000 operations a second, while 16 processes reached 14,000 to 23,000 opens a second.
 

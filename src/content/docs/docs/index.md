@@ -9,7 +9,7 @@ PQC Agility is a library that encrypts and signs application data with algorithm
 | Package | Status |
 | :--- | :--- |
 | [Rust](./rust/) | `@VERSION@`, on [crates.io](https://crates.io/crates/pqc-agility-core) |
-| [Python](./python/) | `@PYTHON_VERSION@`, built from source. Release on PyPI planned |
+| [Python](./python/) | `@PYTHON_VERSION@`, installed from GitHub with the core from its release. Release on PyPI planned |
 | [PHP](./php/) | `@VERSION@`, on [Packagist](https://packagist.org/packages/pqc-agility/pqc-agility) |
 | [Node.js](./node/) | `@VERSION@`, on [npm](https://www.npmjs.com/package/@pqc-agility/pqc-agility) |
 | [Java](./java/) | `@VERSION@`, on [Maven Central](https://central.sonatype.com/artifact/dev.pqcagility/pqc-agility) |

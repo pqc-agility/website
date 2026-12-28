@@ -64,7 +64,7 @@ Every value is encrypted, then signed or authenticated, and checked **before** i
 | Node.js | `npm install @pqc-agility/pqc-agility@beta` (the core comes with it) | [Node.js](../../docs/node/) |
 | PHP | `composer require pqc-agility/pqc-agility:^0.1@beta`, then `vendor/bin/pqca-install` | [PHP](../../docs/php/) |
 | Java | `dev.pqcagility:pqc-agility:@VERSION@` and the native artifact for your platform, such as `pqc-agility-native-linux-x64-gnu` | [Java](../../docs/java/) |
-| Python | Not on PyPI yet: build from source | [Python](../../docs/python/) |
+| Python | Not on PyPI yet: install from GitHub | [Python](../../docs/python/) |
 
 Every language runs on the same Rust core. Beta: for evaluation and prototypes, not production data yet. [Try it](../../docs/try-it/)
 

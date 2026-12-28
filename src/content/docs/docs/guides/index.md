@@ -40,7 +40,7 @@ The database and its network are removed when the script ends. The example "Algo
 
 Each repository has `examples/run.sh`, which starts PostgreSQL 19 with TLS in a container, runs each example as its own database user, and removes the container. You need Docker or nerdctl.
 
-* Python: the package is not on PyPI yet. [Build it from source](../python/), then run `PQCA_LIBRARY=rust/target/debug/libpqc_agility.so examples/run.sh` in the repository.
+* Python: in a clone with submodules, with the package's test requirements installed (see [Build from source](../python/#build-from-source)), run `PQCA_LIBRARY=/path/to/libpqc_agility.so examples/run.sh`. The library is the one from the [Rust release](../python/#install), or your own build.
 * PHP: run `composer install` and `vendor/bin/pqca-install` in the repository (`@VERSION@`, the version on Packagist), then `examples/run.sh`.
 * Node.js: in a clone with submodules, run `npm ci --ignore-scripts` and `node bin/pqca-install.js` (`@VERSION@`, the version on npm), then `PQCA_LIBRARY=lib/native/libpqc_agility.so examples/run.sh` (`.dylib` on macOS).
 * Java: in a clone with submodules, with Java 17 or later, run `PQCA_LIBRARY=/path/to/libpqc_agility.so examples/run.sh`. The library is in the C archive for your platform on the [Rust core's release page](https://github.com/pqc-agility/pqc-agility-rust/releases/tag/v@VERSION@) (check it against `SHA256SUMS`), or build it with `cargo build -p pqc-agility-ffi` in the `rust` folder. Gradle comes with the repository.
