@@ -20,7 +20,7 @@ Then the application protects and opens values as its own database user (`PQCA_D
 
 ### 1. Policy profile: what is allowed
 
-A profile is a published set of rules: which algorithms are allowed for new keys, which only for reading old values, and from which dates. The policy pack contains `NIST_FIPS`, `EU_BSI_HYBRID`, `UK_NCSC` and `SG_CSA_MAS`. Each tenant is assigned one, from a date:
+A profile is a published set of rules: which algorithms are allowed for new keys, which only for reading old values, and from which dates. The policy pack contains `NIST_FIPS`, `EU_BSI_HYBRID`, `UK_NCSC`, `SG_CSA_MAS`, `RBI`, `AU_ASD` and `CA_CCCS`. Each tenant is assigned one, from a date:
 
 ```python
 admin.assign_profile("NIST_FIPS", "2026-01-01", actor, org_id=tenant)

@@ -56,7 +56,7 @@ The library brings no migrations of its own: you load the reference schema once,
 2. **Load them in that order**, as a database administrator:
 
    ```bash
-   for f in schema/postgresql/0*.sql policy-packs/core/2026.12.5/pack.postgresql.sql; do
+   for f in schema/postgresql/0*.sql policy-packs/core/2026.12.6/pack.postgresql.sql; do
      psql -v ON_ERROR_STOP=1 -d pqca -f "$f"
    done
    ```
