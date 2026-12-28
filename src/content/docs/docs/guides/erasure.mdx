@@ -8,6 +8,7 @@ import erasure from "../../../../../pqc-agility-rust/crates/pqc-agility-examples
 import py from "../../../../../pqc-agility-python/examples/erasure.py?raw";
 import php from "../../../../../pqc-agility-php/examples/erasure.php?raw";
 import node from "../../../../../pqc-agility-node/examples/erasure.mjs?raw";
+import java from "../../../../../pqc-agility-java/examples/ErasureExample.java?raw";
 
 Each customer's values are protected under their own key, wrapped by a key-encryption key. Destroying the customer's key makes every copy of those values unreadable, including copies in backups and replicas, without finding and deleting each one.
 
@@ -42,6 +43,13 @@ Run it with `examples/run.sh erasure` in the [PHP repository](https://github.com
 Run it with `examples/run.sh erasure` in the [Node.js repository](https://github.com/pqc-agility/pqc-agility-node).
 
 <Example lang="javascript" name="erasure" code={node} />
+
+</TabItem>
+<TabItem label="Java">
+
+Run it with `examples/run.sh erasure` in the [Java repository](https://github.com/pqc-agility/pqc-agility-java).
+
+<Example lang="java" name="erasure" file="ErasureExample" code={java} />
 
 </TabItem>
 </Tabs>

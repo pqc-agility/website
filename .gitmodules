@@ -13,3 +13,6 @@
 [submodule "pqc-agility-node"]
 	path = pqc-agility-node
 	url = https://github.com/pqc-agility/pqc-agility-node.git
+[submodule "pqc-agility-java"]
+	path = pqc-agility-java
+	url = https://github.com/pqc-agility/pqc-agility-java.git

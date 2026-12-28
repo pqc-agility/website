@@ -8,6 +8,7 @@ import core from "../../../../../pqc-agility-rust/crates/pqc-agility-examples/ex
 import py from "../../../../../pqc-agility-python/examples/core.py?raw";
 import php from "../../../../../pqc-agility-php/examples/core.php?raw";
 import node from "../../../../../pqc-agility-node/examples/core.mjs?raw";
+import java from "../../../../../pqc-agility-java/examples/CoreExample.java?raw";
 
 For applications that keep their own keys, or want one operation without the engine. Keys stay inside the cryptographic provider as handles; only public keys and results leave it. The engine adds what this leaves to you: key versions, policy, formats that record which algorithm protected each value, and rotation.
 
@@ -40,6 +41,13 @@ Run it with `examples/run.sh core` in the [PHP repository](https://github.com/pq
 Run it with `examples/run.sh core` in the [Node.js repository](https://github.com/pqc-agility/pqc-agility-node).
 
 <Example lang="javascript" name="core" code={node} />
+
+</TabItem>
+<TabItem label="Java">
+
+Run it with `examples/run.sh core` in the [Java repository](https://github.com/pqc-agility/pqc-agility-java).
+
+<Example lang="java" name="core" file="CoreExample" code={java} />
 
 </TabItem>
 </Tabs>

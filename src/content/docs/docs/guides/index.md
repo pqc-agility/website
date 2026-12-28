@@ -3,7 +3,7 @@ title: Guides
 description: Complete example programs for each workflow, run in CI against PostgreSQL.
 ---
 
-Each guide explains one workflow and shows a complete program for it, in Rust, Python, PHP and Node.js. The programs are the example programs of the [Rust](https://github.com/pqc-agility/pqc-agility-rust/tree/main/crates/pqc-agility-examples), [Python](https://github.com/pqc-agility/pqc-agility-python/tree/main/examples), [PHP](https://github.com/pqc-agility/pqc-agility-php/tree/main/examples) and [Node.js](https://github.com/pqc-agility/pqc-agility-node/tree/main/examples) repositories, shown here exactly as they are at the commit named on each page. CI runs every one of them against PostgreSQL 19 over TLS. Each program stops with an error if a result is wrong, or if something that should be refused is not.
+Each guide explains one workflow and shows a complete program for it, in Rust, Python, PHP, Node.js and Java. The programs are the example programs of the [Rust](https://github.com/pqc-agility/pqc-agility-rust/tree/main/crates/pqc-agility-examples), [Python](https://github.com/pqc-agility/pqc-agility-python/tree/main/examples), [PHP](https://github.com/pqc-agility/pqc-agility-php/tree/main/examples), [Node.js](https://github.com/pqc-agility/pqc-agility-node/tree/main/examples) and [Java](https://github.com/pqc-agility/pqc-agility-java/tree/main/examples) repositories, shown here exactly as they are at the commit named on each page. CI runs every one of them against PostgreSQL 19 over TLS. Each program stops with an error if a result is wrong, or if something that should be refused is not.
 
 * [Adding policy](./policy/): profiles, key labels, key versions and field policies, in order; why code names no algorithm
 * [Choosing a mode](./modes/): Modes A, B and C compared and combined, with worked architectures
@@ -17,7 +17,7 @@ Each guide explains one workflow and shows a complete program for it, in Rust, P
 * [Live CBOM](./cbom/): which algorithms protect which data
 * [Algorithms without a database](./core/): ML-DSA-65 and ML-KEM-768 directly
 
-Python, PHP and Node.js handle files in the `Core` form, with keys the application supplies.
+Python, PHP, Node.js and Java handle files in the `Core` form, with keys the application supplies.
 
 The Rust examples use the [`pqc-agility`](https://crates.io/crates/pqc-agility) crate (`Engine::from_config`, `Provisioning::from_config`).
 
@@ -36,10 +36,11 @@ RUNTIME=nerdctl crates/pqc-agility-examples/run.sh rotation
 
 The database and its network are removed when the script ends. The example "Algorithms without a database" also runs on its own: `cargo run -p pqc-agility-examples --example core`.
 
-### Python, PHP and Node.js
+### Python, PHP, Node.js and Java
 
 Each repository has `examples/run.sh`, which starts PostgreSQL 19 with TLS in a container, runs each example as its own database user, and removes the container. You need Docker or nerdctl.
 
 * Python: the package is not on PyPI yet. [Build it from source](../python/), then run `PQCA_LIBRARY=rust/target/debug/libpqc_agility.so examples/run.sh` in the repository.
 * PHP: run `composer install` and `vendor/bin/pqca-install` in the repository (`@VERSION@`, the version on Packagist), then `examples/run.sh`.
 * Node.js: in a clone with submodules, run `npm ci --ignore-scripts` and `node bin/pqca-install.js` (`@VERSION@`, the version on npm), then `PQCA_LIBRARY=lib/native/libpqc_agility.so examples/run.sh` (`.dylib` on macOS).
+* Java: in a clone with submodules, with Java 17 or later, run `PQCA_LIBRARY=/path/to/libpqc_agility.so examples/run.sh`. The library is in the C archive for your platform on the [Rust core's release page](https://github.com/pqc-agility/pqc-agility-rust/releases/tag/v@VERSION@) (check it against `SHA256SUMS`), or build it with `cargo build -p pqc-agility-ffi` in the `rust` folder. Gradle comes with the repository.

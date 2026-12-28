@@ -8,6 +8,7 @@ import envelope from "../../../../../pqc-agility-rust/crates/pqc-agility-example
 import py from "../../../../../pqc-agility-python/examples/envelope.py?raw";
 import php from "../../../../../pqc-agility-php/examples/envelope.php?raw";
 import node from "../../../../../pqc-agility-node/examples/envelope.mjs?raw";
+import java from "../../../../../pqc-agility-java/examples/Envelope.java?raw";
 
 A customer's date of birth, protected for a reader. Each value gets its own data key by X25519MLKEM768 key encapsulation (a post-quantum hybrid), is encrypted with AES-256-CTR, and is signed with ML-DSA-65. Protecting needs only the public key and the signing key; opening needs the private key.
 
@@ -40,6 +41,13 @@ Run it with `examples/run.sh envelope` in the [PHP repository](https://github.co
 Run it with `examples/run.sh envelope` in the [Node.js repository](https://github.com/pqc-agility/pqc-agility-node).
 
 <Example lang="javascript" name="envelope" code={node} />
+
+</TabItem>
+<TabItem label="Java">
+
+Run it with `examples/run.sh envelope` in the [Java repository](https://github.com/pqc-agility/pqc-agility-java).
+
+<Example lang="java" name="envelope" file="Envelope" code={java} />
 
 </TabItem>
 </Tabs>

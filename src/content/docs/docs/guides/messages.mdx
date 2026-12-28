@@ -8,6 +8,7 @@ import messages from "../../../../../pqc-agility-rust/crates/pqc-agility-example
 import py from "../../../../../pqc-agility-python/examples/messages.py?raw";
 import php from "../../../../../pqc-agility-php/examples/messages.php?raw";
 import node from "../../../../../pqc-agility-node/examples/messages.mjs?raw";
+import java from "../../../../../pqc-agility-java/examples/Messages.java?raw";
 
 A bank sends a payment instruction to a partner bank. The payload is encrypted to the receiver's public key (X25519MLKEM768, a post-quantum hybrid) and signed with the sender's ML-DSA-65 key. The receiver checks the signature, the endpoint the message was meant for, and that it has not seen the message before, then decrypts.
 
@@ -40,6 +41,13 @@ Run it with `examples/run.sh messages` in the [PHP repository](https://github.co
 Run it with `examples/run.sh messages` in the [Node.js repository](https://github.com/pqc-agility/pqc-agility-node).
 
 <Example lang="javascript" name="messages" code={node} />
+
+</TabItem>
+<TabItem label="Java">
+
+Run it with `examples/run.sh messages` in the [Java repository](https://github.com/pqc-agility/pqc-agility-java).
+
+<Example lang="java" name="messages" file="Messages" code={java} />
 
 </TabItem>
 </Tabs>

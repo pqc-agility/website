@@ -1,5 +1,5 @@
 ---
-// One example program, shown whole, from a pinned submodule (pqc-agility-rust, -python, -php, or -node).
+// One example program, shown whole, from a pinned submodule (pqc-agility-rust, -python, -php, -node or -java).
 // The page imports the file (`?raw`), so a renamed or removed file fails the build.
 import { execFileSync } from "node:child_process";
 import { Code } from "@astrojs/starlight/components";
@@ -9,21 +9,23 @@ const languages = {
   python: { repo: "pqc-agility-python", dir: "examples", ext: "py" },
   php: { repo: "pqc-agility-php", dir: "examples", ext: "php" },
   javascript: { repo: "pqc-agility-node", dir: "examples", ext: "mjs" },
+  java: { repo: "pqc-agility-java", dir: "examples", ext: "java" },
 } as const;
 
 interface Props {
   lang: keyof typeof languages;
   name: string; // example name, e.g. "fields"
   code: string;
+  file?: string; // the file name without extension, when it differs from name (Java: the class)
 }
-const { lang, name, code } = Astro.props;
+const { lang, name, code, file = name } = Astro.props;
 const { repo, dir, ext } = languages[lang];
 const commit = execFileSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-const path = `${dir}/${name}.${ext}`;
+const path = `${dir}/${file}.${ext}`;
 const url = `https://github.com/pqc-agility/${repo}/blob/${commit}/${path}`;
 ---
 
 <p class="example-source">
   <a href={url}>{path}</a> at commit <code>{commit.slice(0, 7)}</code>, run in CI against PostgreSQL 19 over TLS.
 </p>
-<Code code={code} lang={lang} title={`${name}.${ext}`} />
+<Code code={code} lang={lang} title={`${file}.${ext}`} />

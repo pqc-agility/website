@@ -79,7 +79,7 @@ The complete Gradle file is on [Try it](../try-it/).
 
 ## Working examples
 
-The [guides](../guides/) show their programs in Rust, Python, PHP and Node.js; Java versions are planned. The same calls work in Java under the same names in camel case (`protectField`, `openField`, `addKeyVersion`), and the package's tests run the field, policy and key setup against PostgreSQL 19 over TLS in CI.
+The [guides](../guides/) show a complete Java program for each workflow: fields and search, the public-key envelope, erasure, key rotation, messages between organizations, the live CBOM, files, and the algorithms on their own. CI runs every one of them against PostgreSQL 19 over TLS; [how to run them](../guides/#how-to-run-them).
 
 ## Which class to use
 

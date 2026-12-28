@@ -90,4 +90,4 @@ A stronger algorithm, a move between Mode A and Mode B, or a field moving into o
 
 ## In each language
 
-The same three examples run in CI in Rust, Python, PHP and Node.js, against PostgreSQL: [fields](../fields/) (Mode A), [public-key envelope](../envelope/) (Mode B) and [erasure with retention](../erasure/) (Mode C). Java follows with its first beta. The [configuration page](../../configuration/) lists the settings.
+The same three examples run in CI in Rust, Python, PHP, Node.js and Java, against PostgreSQL: [fields](../fields/) (Mode A), [public-key envelope](../envelope/) (Mode B) and [erasure with retention](../erasure/) (Mode C). Java follows with its first beta. The [configuration page](../../configuration/) lists the settings.
