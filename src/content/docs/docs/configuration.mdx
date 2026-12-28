@@ -115,6 +115,32 @@ MySQL and MariaDB read the same variables.
 
 **TLS 1.3 in production.** Only TLS 1.3 has the post-quantum hybrid key exchange (X25519MLKEM768). Over TLS 1.2 the key exchange is classical, so traffic recorded today could be decrypted later. The production profile connects with TLS 1.3 only, to the database, to Vault or OpenBao, and to AWS (`<prefix>_TLS_MIN_VERSION` of each). The S3 object store client uses TLS 1.3 only by default in every profile; `allow_tls12` is its opt-out. If a server cannot do TLS 1.3, set `1.2` for that connection and plan its upgrade. PostgreSQL, MySQL 8.4, MariaDB, and OpenBao all support TLS 1.3.
 
+## Keys in OpenBao or Vault
+
+With `"secrets": { "kind": "vault_kv", "mount": "secret", "path_prefix": "customer-service", "env_prefix": "PQCA_VAULT" }`, each key is one entry in a KV version 2 engine, at `<mount>/data/<path_prefix>/<id>`. The library reads and destroys entries only under `path_prefix`.
+
+**One token per part, with only what it needs.** Give the application and the provisioning service different `secrets.env_prefix` values (for example `PQCA_DB_VAULT` and `PQCA_PROV_VAULT`) and different tokens:
+
+```hcl
+# The application (Engine): reads keys
+path "secret/data/customer-service/*" { capabilities = ["read"] }
+
+# Provisioning: creates keys, and destroys them when a key version is destroyed
+path "secret/data/customer-service/*"     { capabilities = ["create", "read"] }
+path "secret/metadata/customer-service/*" { capabilities = ["delete"] }
+```
+
+| Variable | Meaning |
+| :--- | :--- |
+| `<prefix>_ADDR` | Required: `https://…`. Plain `http://` is refused unless `<prefix>_ALLOW_PLAIN_HTTP=true`, for a local development server only |
+| `<prefix>_TOKEN_FILE` or `<prefix>_TOKEN` | The token; prefer a file, such as a Vault Agent or OpenBao Agent sink |
+| `<prefix>_K8S_ROLE` | Sign in with the pod's Kubernetes service account instead of a token; `<prefix>_K8S_MOUNT` (default `kubernetes`) and `<prefix>_K8S_JWT_FILE` if not the default |
+| `<prefix>_CA_FILE` | The CA that signed the server's certificate, if it is not in the system's store |
+| `<prefix>_NAMESPACE` | Vault Enterprise or OpenBao namespace |
+| `<prefix>_TIMEOUT_MS`, `<prefix>_RETRIES`, `<prefix>_TLS_MIN_VERSION` | Per request, default 5000 ms and 2 retries; `1.3` to refuse TLS 1.2 |
+
+Short-lived database users (`"authentication": "vault_dynamic"`) and key wrapping with Transit use the same variables under their own prefixes. The [local environment](../local-environment/) sets up OpenBao this way, with PostgreSQL, on your own computer.
+
 ## Connections and pooling
 
 The library has its own database settings, so its tables can be on another server than your application's data. Every open `Engine` or `Provisioning` has its own pool: connections open when they are needed, stay open, and are used again.
