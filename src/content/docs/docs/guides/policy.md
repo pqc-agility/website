@@ -102,15 +102,7 @@ The engine finds the field policy, the label's current key version and its algor
 
 ## Three settings per field
 
-Each protected field has three independent settings. Only the first two are library settings:
-
-| Setting | Choices | Set in |
-| :--- | :--- | :--- |
-| **Who can decrypt** | Mode A (secret key) or Mode B (private key; writers hold the public key) | The key version of its label |
-| **Whose key** | One per purpose, or one per person (Mode C) | The field policy (`data_subject_scope`) |
-| **Where it is stored** | Columns in the business table, or rows in an envelope table | Your schema: the library returns the same stored form for both. [Storing protected values](../storage/) |
-
-The combinations that work, and the one that does not yet, are in [choosing a mode](../modes/#three-settings-per-field).
+Each protected field has three independent settings: **who can decrypt** (Mode A or B, from the key version), **whose key** (per purpose, or per person for Mode C, from the field policy), and **where it is stored** (your schema: [storing protected values](../storage/)). [Choosing a mode](../modes/#three-settings-per-field) shows which combinations are available.
 
 ## A worked example: a customer service
 

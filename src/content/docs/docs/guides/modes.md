@@ -66,7 +66,7 @@ Whatever the settings, every stored value carries the same three key columns: `o
 | Secret key | Per purpose (Mode A) | Available | Available |
 | Private key | Per purpose (Mode B) | Available | Available |
 | Secret key | Per person (Mode C) | Available: the field has its own key columns | Available: the envelope row has `data_subject_id` |
-| Private key | Per person | Not yet: see the overlaps below | Not yet |
+| Private key | Per person | Not yet: see [below](#not-available-yet) | Not yet |
 
 Each field chooses for itself, so one table can mix them: an email in Mode A, marketing preferences in Mode C, both in the business table, and a free-text note in Mode B in the envelope table.
 
@@ -74,37 +74,19 @@ Each field chooses for itself, so one table can mix them: an email in Mode A, ma
 
 A key label is the unit of separation: values under different labels never share a key. Start with one label per kind of store (`db.customer`, `files.documents`, `logs.support`), and split a label when its data has different readers, rules, rotation schedule or mode. Not one per column. [Adding policy](../policy/#2-key-labels-one-per-purpose) has the naming scheme and examples.
 
-## Overlaps between modes
+## Not available yet
 
-The three modes are combinations of two independent choices. Seen that way, every overlap is a pair of settings rather than a new mode:
+Everything else people ask about is available: different modes for different columns of one table, values of two modes in one column while a [rotation](../rotation/) moves them, and moving values written in Mode B to Mode A or C (a reader opens each value and protects it again, for example when an intake table is moved into the main table). Signature or MAC is chosen independently and works with every combination.
 
-* **Who can decrypt:** anyone holding a symmetric key (A, C), or only the holder of a private key (B).
-* **Key scope:** one key per purpose (A, B), or one key per person (C).
+* **Public key, per person:** the writer cannot read, and each person's data is erasable, as for a kiosk or web form collecting personal data. Needs design: how a writer creates a new person's first key without a key that opens other values, keeping each person's public key authentic, and about 1.1 KB more per value. Until then, use Mode B and move values to Mode C, or Mode B with deleted rows and expiring backups.
+* **One value for several readers**, each with their own private key. Today: one value per reader, or one [message](../messages/) per partner.
+* **One value encrypted twice, in two modes:** out of scope. It adds no protection beyond the stronger mode, at twice the cost.
 
-Signature or MAC is a third choice, independent of both, and available with every combination.
-
-| Combination | Status | Notes |
-| :--- | :--- | :--- |
-| Symmetric, per purpose (Mode A) | Available | The default |
-| Public key, per purpose (Mode B) | Available | |
-| Symmetric, per person (Mode C) | Available | Built on a Mode A key |
-| Different modes for different columns of one table or service | Available | Chosen per column in field policy; see [Combining modes](#combining-modes-in-one-system) |
-| Values of two modes in one column, during a change | Available | Each value records its key version; a [rotation](../rotation/) moves them |
-| Written in Mode B, then moved to Mode A or C by a reader | Available, in application code | The reader opens each value and protects it again: for example, an intake table moved into the main table. Personal data stays in Mode B until the job runs |
-| **Public key, per person** (the writer cannot read, and each person's data is erasable) | Not available; needs design | For example, a kiosk or web form collecting personal data. Open questions: how a writer creates the first key for a new person without holding a key that opens other values; keeping each person's public key authentic; about 1.1 KB more per value. Until then, use the row above, or Mode B with deleted rows and expiring backups |
-| One value readable by several readers, each with its own private key | Not available; needs design if asked for | Today: one value per reader, or one [message](../messages/) per partner |
-| One value encrypted twice, in two modes at once | Out of scope | No protection beyond the stronger mode, at twice the cost |
-
-A later brainstorm settles which of the "needs design" rows become settings, with a written plan before any code. Each one would be a value of the settings above, chosen per key version and field in configuration, not a new letter with code of its own.
+If any of these is built, it will be a setting chosen per key version and field in configuration, not a new mode with code of its own, and with a written plan first.
 
 ## Changing later
 
-| Change | How | Application code |
-| :--- | :--- | :--- |
-| A stronger algorithm, for example ML-DSA-87 or ML-KEM-1024 | New key version, then a [rotation](../rotation/) | Unchanged |
-| Mode A to Mode B, or back | New key version with or without `kem_algorithm`, then a rotation | Unchanged |
-| A field to Mode C | Field policy and a key version with `subject_kek`, then a rotation | Passes the person's identifier for that field |
-| A field out of Mode C | Field policy, then a rotation | Stops passing it |
+A stronger algorithm, a move between Mode A and Mode B, or a field moving into or out of Mode C: each is a new key version or field policy, then a [rotation](../rotation/), and the application code stays the same. The only exception is Mode C, where the application passes the person's identifier. [Changing policy later](../policy/#changing-policy-later) lists each change and what to do.
 
 ## In each language
 
