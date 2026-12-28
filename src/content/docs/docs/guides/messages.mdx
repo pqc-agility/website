@@ -75,4 +75,6 @@ The example runs both sides in one program. Between two real organizations, each
 | `stale_timestamp` | Older than the channel's replay window, or the clocks differ too much | Check both clocks (NTP); ask the sender to send a new message |
 | `policy_not_found`, `key_not_found` | No channel policy for this sender, or its public key is not imported | Check steps 1 to 3 on the receiver's side |
 | `signature_invalid` | Altered, or signed with a key the receiver does not hold | Check the imported public key; treat as an attack until explained |
+| `invalid_input` | The replay table is missing, or `<prefix>_APP_SCHEMA` is not set; the message names which | Create the table from the template |
+| `invalid_request` | A field of the call is missing, unknown or of the wrong type; the message names it | Correct the call |
 

@@ -206,6 +206,14 @@ A call that cannot finish fails with a reason code and returns nothing unprotect
 | `store_refused` | The server refused the request: a wrong password or token, a missing right, a locked account, a wrong path | Fix the configuration and alert. Repeating does not help |
 | `store_data_invalid` | Stored data the library cannot read: a malformed row, missing key material | Treat it as an integrity alert |
 
+Three other reasons are about the call or the setup, not an outage. Repeating the call does not help with any of them:
+
+| Reason | Means | What to do |
+| :--- | :--- | :--- |
+| `invalid_request` | The call does not match the operation: a missing, unknown or misspelt field, or a value of the wrong type or form. The message names the field | Correct the call |
+| `invalid_input` | The call is well formed, but a value cannot be used; or the environment lacks what the part needs: a required variable such as `<prefix>_HOST`, `<prefix>_APP_SCHEMA`, or a table in the application's schema. The message names it | Check the value, set the variable, or create the named table |
+| `invalid_config` | The configuration file cannot be used: an unknown or missing section or option, or a setting the profile refuses, such as the development key store in production. The message names it | Fix the configuration |
+
 **How long a failing call takes.** With the database, a call ends within `<prefix>_TIMEOUT_MS` plus about 1 second (in our tests, 3.1 s with a timeout of 2 s), because waiting for a free connection, connecting and each answer each have that limit. With Vault, OpenBao or AWS, each request is tried up to `<prefix>_RETRIES` + 1 times: at most about (retries + 1) × timeout, 15 s with the defaults. One call can make several requests when it is not served from the key cache.
 
 **Keep the key cache on.** Keys stay in memory for `cache.key_ttl_seconds` (300 by default). In [our tests](../performance/#when-something-fails), an engine went on without errors while OpenBao was frozen, unreachable or sealed, until its cached keys expired. With the cache off, every call needs OpenBao.

@@ -19,6 +19,8 @@ Each guide explains one workflow and shows a complete program for it, in Rust, P
 
 Python, PHP, Node.js and Java handle files in the `Core` form, with keys the application supplies.
 
+When a call fails, its reason code says what to do: see [When something fails](../configuration/#when-something-fails). In short, `invalid_request` means the call itself needs correcting, `invalid_input` means a value, an environment variable or a table it needs is missing or unusable, and `invalid_config` means the configuration file needs correcting.
+
 The Rust examples use the [`pqc-agility`](https://crates.io/crates/pqc-agility) crate (`Engine::from_config`, `Provisioning::from_config`).
 
 ## How to run them
