@@ -125,7 +125,7 @@ With one bank only, `org_id` stays empty. `data_subject_id` is often the same va
 | `email` | `sensitive_searchable` | `db.customer-contact` | A | Read and searched by support |
 | `phone` | `sensitive` | `db.intake` | B (`kem_algorithm`) | Written by the web form, which holds only the public key |
 | `preferences` | `sensitive` | `db.customer-preferences` | C (`subject_kek`, `data_subject_scope`) | Erasable per person |
-| `customer_id`, `created_at` | `not_sensitive` | | | Plaintext |
+| `customer_id`, `created_datetime` | `not_sensitive` | | | Plaintext |
 
 Three labels, because the three columns differ in who reads them and how they end; not because they are three columns.
 
@@ -142,8 +142,6 @@ CREATE TABLE customers (
   email                   text COLLATE "C",
   email_ds                text COLLATE "C",
   email_bi                varchar(150) COLLATE "C",
-  email_key_label         varchar(200) COLLATE "C",
-  email_key_version       bigint,
   phone                   text COLLATE "C",
   phone_ds                text COLLATE "C",
   phone_key_label         varchar(200) COLLATE "C",
@@ -152,7 +150,10 @@ CREATE TABLE customers (
   preferences_ds          text COLLATE "C",
   preferences_key_label   varchar(200) COLLATE "C",
   preferences_key_version bigint,
-  created_at              timestamptz NOT NULL
+  key_label               varchar(200) COLLATE "C" NOT NULL,
+  key_version             bigint NOT NULL,
+  row_version             bigint NOT NULL DEFAULT 1,
+  created_datetime        timestamp(6) NOT NULL
 );
 CREATE INDEX ON customers (org_id, email_bi);    -- search by email
 CREATE INDEX ON customers (data_subject_id);     -- erasure: find a person's rows
@@ -164,8 +165,6 @@ COMMENT ON COLUMN customers.data_subject_id IS 'Which person. Set by the applica
 COMMENT ON COLUMN customers.email IS 'stored.ciphertext. Field policy: sensitive_searchable, key label db.customer-contact (Mode A).';
 COMMENT ON COLUMN customers.email_ds IS 'stored.signature: checked before email is decrypted.';
 COMMENT ON COLUMN customers.email_bi IS 'stored.blind_index. Search: WHERE email_bi = ANY(blind_index_query(...)). Normalization nfc_trim_lower.';
-COMMENT ON COLUMN customers.email_key_label IS 'stored.key_label: db.customer-contact.';
-COMMENT ON COLUMN customers.email_key_version IS 'stored.key_version: which version of the label protected this value; changes after a rotation.';
 COMMENT ON COLUMN customers.phone IS 'stored.ciphertext, with the key encapsulation. Field policy: sensitive, key label db.intake (Mode B): the web form holds only the public key.';
 COMMENT ON COLUMN customers.phone_ds IS 'stored.signature.';
 COMMENT ON COLUMN customers.phone_key_label IS 'stored.key_label: db.intake.';
@@ -174,10 +173,13 @@ COMMENT ON COLUMN customers.preferences IS 'stored.ciphertext under the person''
 COMMENT ON COLUMN customers.preferences_ds IS 'stored.signature.';
 COMMENT ON COLUMN customers.preferences_key_label IS 'stored.key_label: db.customer-preferences.';
 COMMENT ON COLUMN customers.preferences_key_version IS 'stored.key_version.';
-COMMENT ON COLUMN customers.created_at IS 'Not sensitive: plaintext.';
+COMMENT ON COLUMN customers.key_label IS 'stored.key_label of the row''s main label, db.customer-contact (here: email). Standard name: the library''s default.';
+COMMENT ON COLUMN customers.key_version IS 'stored.key_version of that label: which version protected the value; changes after a rotation.';
+COMMENT ON COLUMN customers.row_version IS 'stored.row_version: optimistic locking, signed with every protected value of the row.';
+COMMENT ON COLUMN customers.created_datetime IS 'Not sensitive: plaintext.';
 ```
 
-Columns that share one label can share one pair of key columns; here each label has one column, so each has its own pair. With `row_version` (optimistic locking), add that column too: it is `stored.row_version` and is signed with the value.
+The column names are the standard ones of the [reference schema](https://github.com/pqc-agility/spec/blob/main/schema/postgresql/07_application_templates.sql), which are also the library's defaults: `key_label` and `key_version` for the row's main label, `<column>_ds` and `<column>_bi` next to each value, and `<column>_key_label` and `<column>_key_version` only for a field whose label differs from the row's. Keeping them makes the table readable to anyone who knows the library, and a rotation needs no column settings for them; see [standard column names](../storage/#standard-column-names).
 
 **Stored next to an existing table (brownfield): the envelope table.** The existing table keeps its columns and its integer key; the protected values move to `crypto_envelopes`, one row per column:
 

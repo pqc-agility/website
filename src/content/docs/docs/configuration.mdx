@@ -48,6 +48,38 @@ Every key change is recorded in an audit log, and each entry includes the hash o
 * **Trusted keys come from configuration, never from the database.** A checkpoint signed by a key that is not listed fails the check, so when you change the signing key, keep the old public key in `trusted_keys` for as long as its checkpoints are checked.
 * **What it does not cover:** changes made after the last checkpoint, until the next one; and events that were never written to the log.
 
+## Prepare the database
+
+The library brings no migrations of its own: you load the reference schema once, like any other schema your application depends on. For PostgreSQL (MySQL and MariaDB: the same files under `schema/mysql`):
+
+1. **Get the files** from the [specification](https://github.com/pqc-agility/spec): `schema/postgresql/01_*.sql` to `09_*.sql`, and the newest policy pack, `policy-packs/core/<version>/pack.postgresql.sql`. Load `06_dev_only.sql` only where you use the development key store.
+2. **Load them in that order**, as a database administrator:
+
+   ```bash
+   for f in schema/postgresql/0*.sql policy-packs/core/2026.12.5/pack.postgresql.sql; do
+     psql -v ON_ERROR_STOP=1 -d pqca -f "$f"
+   done
+   ```
+
+3. **Create one login user per part.** The schema creates roles without login, each with only the rights that part needs:
+
+   ```sql
+   CREATE USER app_runtime  PASSWORD '...' IN ROLE pqca_runtime;        -- the application (Engine)
+   CREATE USER app_keys     PASSWORD '...' IN ROLE pqca_provisioning;   -- keys and field policies
+   CREATE USER app_policy   PASSWORD '...' IN ROLE pqca_policy_admin;   -- policy profiles
+   CREATE USER app_erasure  PASSWORD '...' IN ROLE pqca_erasure_operator;  -- if you use erasure
+   ```
+
+4. **Grant the rest.** Your own tables, as for any application user: rotation rewrites their protected columns with the runtime user's rights. In development only, the key store:
+
+   ```sql
+   GRANT USAGE ON SCHEMA security_keys_dev TO app_runtime, app_keys;
+   GRANT SELECT ON security_keys_dev.dev_secret_store TO app_runtime;
+   GRANT SELECT, INSERT, DELETE ON security_keys_dev.dev_secret_store TO app_keys;
+   ```
+
+Each part then connects with its own user, under its own environment prefix (for example `PQCA_DB`, `PQCA_PROV`, `PQCA_POL`), as in the [guides](../guides/).
+
 ## Environment variables
 
 With `"env_prefix": "PQCA_DB"`, the PostgreSQL connection reads:
@@ -56,6 +88,10 @@ With `"env_prefix": "PQCA_DB"`, the PostgreSQL connection reads:
 | :--- | :--- |
 | `PQCA_DB_HOST`, `PQCA_DB_PORT`, `PQCA_DB_DATABASE` | Where to connect |
 | `PQCA_DB_USER`, `PQCA_DB_PASSWORD` | Not needed with short-lived users from Vault or OpenBao |
+| `PQCA_DB_PASSWORD_FILE` | A file holding the password; preferred over `PQCA_DB_PASSWORD` |
+| `PQCA_DB_ACTOR_ID` | Required. A UUID for this service, written into the rows it creates, so the audit trail shows which service made a change |
+| `PQCA_DB_APP_SCHEMA` | Your application's schema: needed for rotation (the table to rewrite) and for messages (replay tables) |
+| `PQCA_DB_KEYS_SCHEMA`, `PQCA_DB_SUBJECT_SCHEMA` | Only if you renamed the reference schemas (default `security_keys`, `security_subject_keys`) |
 | `PQCA_DB_CA_FILE` | The certificate authority to trust |
 | `PQCA_DB_REQUIRE_TLS` | On by default. Production refuses `false` |
 | `PQCA_DB_TLS_MIN_VERSION` | `1.3` or `1.2`. Production uses TLS 1.3 unless this is set to `1.2` |

@@ -92,9 +92,26 @@ The [guides](../guides/) show a complete Java program for each workflow: fields 
 
 Each is `AutoCloseable` and safe to share between threads. Failed calls throw `PqcaException` with a stable `reason()`, such as `key_not_found` or `verification_failed`.
 
+## Configuration
+
+`Engine`, `Provisioning` and `Erasure` take the [configuration](../configuration/) as a `Map`. To read it from a file, use any JSON library, or the package's own reader:
+
+```java
+Map<String, Object> config = Json.readObject(Files.readString(Path.of("pqca.json"))); // dev.pqcagility.Json
+```
+
 ## In applications
 
-* **Spring Boot:** one `Engine` as a bean; Spring closes it on shutdown. With virtual threads, a native call holds its carrier thread for the whole call, database round trip included, so limit how many calls run at once (a semaphore or a fixed pool).
+* **Spring Boot:** one `Engine` as a bean; Spring closes it on shutdown. Declare it in a `@Configuration` class, or as a `static` `@Bean` method if the same class injects it:
+
+  ```java
+  @Bean(destroyMethod = "close")
+  static Engine engine() throws IOException {
+    return new Engine(Json.readObject(Files.readString(Path.of("pqca.json"))));
+  }
+  ```
+
+  With virtual threads, a native call holds its carrier thread for the whole call, database round trip included, so limit how many calls run at once (a semaphore or a fixed pool).
 * **ActiveJ, Vert.x, Netty:** never call on the event loop; move calls to a worker pool (in ActiveJ, `Promise.ofBlocking`).
 * **Servlets and JSP** (Tomcat, Jetty, Jakarta EE servers): use the library in servlets or the service layer, not in JSP pages; open it once and close it in `ServletContextListener.contextDestroyed`. Redeploying without restarting the server works, but each redeploy with JNA and the package inside the WAR leaves the old application in memory, held by JNA's cleaner thread (measured on Tomcat 11.0.30). Put both JARs in the server's shared library folder (Tomcat: `lib`), where no old copy stays, or restart on each deployment, as a container per application does.
 * **Containers:** glibc images (for example Eclipse Temurin) and Alpine images work; the library comes from the native artifact, or from a path you set in `PQCA_LIBRARY`.

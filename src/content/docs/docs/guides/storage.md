@@ -45,6 +45,36 @@ CREATE INDEX idx_customers_subject ON customers (data_subject_id);
 
 The full templates are in the specification: [PostgreSQL](https://github.com/pqc-agility/spec/blob/main/schema/postgresql/07_application_templates.sql), [MySQL](https://github.com/pqc-agility/spec/blob/main/schema/mysql/07_application_templates.sql) (`customers_example`).
 
+## Standard column names
+
+Use these names where they fit. They are those of the [reference schema](https://github.com/pqc-agility/spec/blob/main/schema/postgresql/07_application_templates.sql) and the library's defaults, so rotation and erasure find the columns without settings, and anyone who knows the library can read your table.
+
+| Column | Holds | In the rotation layout |
+| :--- | :--- | :--- |
+| `org_id` | The tenant (`stored.org_id`) | Default `org_column`. Set `"org_column": null` for a table with one tenant |
+| `key_label`, `key_version` | The label and version of the row's main label | Default for every field |
+| `<column>` | The ciphertext | `column` |
+| `<column>_ds` | The signature or MAC | Default `ds_column` |
+| `<column>_bi` | The blind index | Default `bi_column` when the field is `searchable` |
+| `<column>_key_label`, `<column>_key_version` | Label and version of a field whose label differs from the row's | Name them in `label_column` and `version_column` |
+| `data_subject_id` | The person, for Mode C fields | `subject_column`, when the table has Mode C fields |
+| `row_version` | Optimistic locking, signed with every value of the row | `row_version_column`, when your application passes `row_version` as it protects values |
+
+The envelope table's names are fixed by its template: `key_label`, `key_version`, `ciphertext_value`, `value_ds`, `value_bi`.
+
+**Telling rotation where the values are.** A rotation job reads and rewrites the values itself, so it takes the table's layout. For the `customers` table above:
+
+```json
+{ "kind": "inline", "table": "customers", "pk_columns": ["customer_id"],
+  "subject_column": "data_subject_id", "row_version_column": "row_version",
+  "fields": [
+    { "column": "email", "searchable": true },
+    { "column": "date_of_birth",
+      "label_column": "date_of_birth_key_label", "version_column": "date_of_birth_key_version" } ] }
+```
+
+For the envelope table: `{ "kind": "sidecar", "table": "crypto_envelopes" }`. The table is looked up in the schema named by `<prefix>_APP_SCHEMA`.
+
 ## Existing tables: the envelope table
 
 The business table stays as it is. Each protected value gets one row in `crypto_envelopes`, keyed by service, table, record key and column:
