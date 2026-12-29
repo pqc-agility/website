@@ -33,7 +33,7 @@ export default defineConfig({
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/pqc-agility" }],
       editLink: { baseUrl: "https://github.com/pqc-agility/website/edit/main/" },
       sidebar: [
-        { label: "Start here", items: [{ slug: "overview" }, { slug: "why-pqc" }, { slug: "why-pqc/deadlines" }] },
+        { label: "Start here", items: [{ slug: "overview" }, { slug: "why-pqc" }, { slug: "why-pqc/deadlines" }, { slug: "why-pqc/abbreviations" }] },
         { label: "Protect Now", items: [{ slug: "protect-now" }, { slug: "protect-now/summary" }, { slug: "protect-now/cloud" }, { slug: "protect-now/inventory" }] },
         {
           label: "Stay Protected",
