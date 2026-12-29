@@ -130,7 +130,7 @@ With `"env_prefix": "PQCA_DB"`, the PostgreSQL connection reads:
 | `PQCA_DB_PASSWORD_FILE` | A file holding the password; preferred over `PQCA_DB_PASSWORD` |
 | `PQCA_DB_ACTOR_ID` | Required. A UUID for this service, written into the rows it creates, so the audit trail shows which service made a change |
 | `PQCA_DB_APP_SCHEMA` | Your application's schema: needed for rotation (the table to rewrite) and for messages (replay tables) |
-| `PQCA_DB_KEYS_SCHEMA`, `PQCA_DB_SUBJECT_SCHEMA` | Only if you renamed the reference schemas (default `security_keys`, `security_subject_keys`) |
+| `PQCA_DB_KEYS_SCHEMA`, `PQCA_DB_SUBJECT_SCHEMA` | Only if you renamed the reference schemas (default `security_keys`, `security_subject_keys`); set but empty is refused |
 | `PQCA_DB_CA_FILE` | The certificate authority to trust |
 | `PQCA_DB_REQUIRE_TLS` | On by default. Production refuses `false` |
 | `PQCA_DB_TLS_MIN_VERSION` | `1.3` or `1.2`. Production uses TLS 1.3 unless this is set to `1.2` |

@@ -28,7 +28,7 @@ What it adds is a record that changes as your keys change: feed it to the same i
 * **Algorithms:** name, primitive, mode, functions, the classical security level and the NIST post-quantum category, and the object identifier (OID) from the algorithm's standard. Algorithms with no assigned identifier, such as AES-CTR, have none.
 * **Keys:** an identifier (label, version and purpose), type, state, creation and activation dates, and the size in bits for symmetric keys. The keys themselves and where they are stored are never in it.
 * **Protocols:** the TLS versions each server's connections to the database, Vault, OpenBao or AWS accept, with their cipher suites and key exchange groups. TLS 1.3 offers the post-quantum group X25519MLKEM768 first; TLS 1.2 is marked quantum-vulnerable.
-* **Modules and services:** the cryptographic libraries each service uses, recorded by each engine when it starts.
+* **Modules and services:** the cryptographic libraries each service uses, recorded by each engine when it starts and once a day while it runs. A row the library did not write and cannot read is left out, and one `inventory_row_skipped` line on standard error counts such rows.
 
 Each package exports it with `Provisioning` (`export_cbom`, `exportCbom` in PHP, Node.js and Java). The programs below run in CI:
 

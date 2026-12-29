@@ -14,6 +14,8 @@ A protected file is split into chunks (1 MiB by default), each encrypted with AE
 
 **Open into a temporary file.** Each chunk is checked before its plaintext is written, so a file changed near its end stops with an error after the chunks before it were written. Open into a temporary file, and rename it to its final name only when opening completes; delete it on an error.
 
+**Open only the file you expect.** Each protected file carries a file id: Rust returns it from `protect_file` (`protection.file_id`), and in the other languages you choose it when sealing. Store it with the object's reference, for example in the row that names the object's key in S3, and pass it when opening: `open_file_expecting` and `open_file_range_expecting` in Rust, `file_id=` in Python, the fourth argument `$fileId` in PHP, `{ fileId }` in Node.js, and `expectedFileId` in Java. Then someone who can write to the storage cannot swap in another valid file protected under the same key: opening fails with `context_mismatch` before any plaintext is written. The id is compared exactly as stored. Available from 0.1.0-beta.12.
+
 <Tabs syncKey="language">
 <TabItem label="Rust">
 
