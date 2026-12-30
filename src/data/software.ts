@@ -28,9 +28,10 @@ export const software: Software[] = [
   {
     id: "haproxy", name: "HAProxy", needs: "HAProxy built with OpenSSL 3.5 or later (haproxy -vv shows the version).",
     file: "haproxy.cfg", lang: "ini",
-    config: `global\n    ssl-default-bind-options ssl-min-ver TLSv1.3\n    ssl-default-bind-curves X25519MLKEM768:X25519:P-256`,
-    note: "This covers connections from visitors. Connections from HAProxy to your own servers need the same treatment on those servers.",
-    check: web, tested: tested("HAProxy 3.5.1"),
+    config: `global\n    ssl-default-bind-options ssl-min-ver TLSv1.3\n    ssl-default-bind-curves X25519MLKEM768:X25519:P-256\n    ssl-default-server-options ssl-min-ver TLSv1.3\n    ssl-default-server-curves X25519MLKEM768:X25519:P-256`,
+    short: `ssl-default-bind-options ssl-min-ver TLSv1.3\nssl-default-bind-curves X25519MLKEM768:X25519:P-256`,
+    note: "The bind lines cover visitors; the server lines cover HAProxy's own connections to your servers. With OpenSSL 3.5, HAProxy already offers the post-quantum hybrid group to your servers by default; writing it down keeps it from depending on a default. Your servers must accept the group too. The post-quantum groups do not need a special HAProxy build: the standard one on OpenSSL 3.5 has them.",
+    check: web, tested: "Tested on 30 December 2026 with HAProxy 3.5.1 on OpenSSL 3.5.10: X25519MLKEM768 negotiated, X25519 still accepted, TLS 1.2 refused, and the connection to a server that accepts only X25519MLKEM768 worked (it failed when the server lines left the group out).",
   },
   {
     id: "caddy", name: "Caddy", needs: "Caddy 2.10 or later.",

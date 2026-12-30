@@ -63,9 +63,15 @@ ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
 
 All three were tested with nginx: strict mode refuses a client that offers only X25519.
 
+### If rules require more than ML-KEM-768
+
+`X25519MLKEM768` uses ML-KEM-768, which suits business systems. US national security systems follow NSA's CNSA 2.0, which requires ML-KEM-1024 on its own, not a hybrid, and ML-DSA-87 certificates. That only works with clients you control. See [the tested configuration on the defence page](../stay-protected/defence/#tls-for-cnsa-20). The hybrid `SecP384r1MLKEM1024` is stronger than `X25519MLKEM768`, but it is not what CNSA 2.0 specifies.
+
 ## 3. Update the clients
 
 An up-to-date server cannot protect a client that offers only classical groups. Current versions of the major browsers offer `X25519MLKEM768`. Check the rest: mobile apps, SDKs, database drivers, monitoring agents, scheduled jobs and partner systems.
+
+The first messages of the handshake get larger: in our tests the client's first message grew from about 200 bytes to about 1,400, and the server's answer from about 120 to about 1,200. With the browser's other extensions it no longer fits in one network packet. Old firewalls, proxies and intrusion detection systems that expect it to may drop the connection. If some clients fail after the change, check that equipment first.
 
 ## 4. Cover every hop
 
