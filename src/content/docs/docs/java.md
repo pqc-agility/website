@@ -118,6 +118,10 @@ Map<String, Object> config = Json.readObject(Files.readString(Path.of("pqca.json
 * **Native access:** on Java 22 and later, start the JVM with `--enable-native-access=ALL-UNNAMED` (or `=com.sun.jna` on the module path) to avoid a warning.
 * **Not supported yet:** GraalVM native images.
 
+## Decrypted values in memory
+
+The Rust core wipes its own copies of keys and plaintext when it frees them. In Java, a value you open arrives as a `byte[]`, decoded from a `String`. You can zero the `byte[]` with `Arrays.fill(value, (byte) 0)` once you are done, but the `String` stays in memory until the garbage collector reuses it, and cannot be wiped. So keep plaintext only as long as you need it, never log it, and let the operating system protect the rest: no swap or encrypted swap, and no core dumps in production.
+
 ## Plans
 
 Each step is taken when its condition holds; applications do not change their code for any of them.

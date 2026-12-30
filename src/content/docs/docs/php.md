@@ -132,3 +132,7 @@ We test each of them with 2,000 requests, 16 at a time, and then with 1,200 requ
 How many requests a second each of them answers with the database, and how php-fpm compares: [PHP servers under load](../performance/#php-servers-under-load).
 
 RoadRunner is not tested yet.
+
+## Decrypted values in memory
+
+The Rust core wipes its own copies of keys and plaintext when it frees them. In PHP, a value you open arrives as a string, decoded from another string: ordinary values that stay in memory until PHP reuses it, and that cannot be wiped. So keep plaintext only as long as you need it, never log it, and let the operating system protect the rest: no swap or encrypted swap, and no core dumps in production.

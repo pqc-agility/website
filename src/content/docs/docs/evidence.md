@@ -26,6 +26,7 @@ What this page is not: there has been no external audit or certification yet. Th
 | The C interface reads, writes and frees memory correctly | Its tests, including the end-to-end tests with a database, run under Valgrind in the [Rust CI](https://github.com/pqc-agility/pqc-agility-rust/actions/workflows/ci.yml) | Every change |
 | Python and PHP use the library without memory errors | Their tests and benchmarks under Valgrind ([Performance](../performance/#memory-safety-checks)) | Run on 24 December 2026 |
 | Malformed input is rejected, never a crash | [Fuzzing](https://github.com/pqc-agility/pqc-agility-rust/actions/workflows/fuzz.yml) of the C interface, field and file opening, key import, policy packs, text decoding and message envelopes | Every change, and longer every week |
+| Long runs find no crash, memory error or leak | [Five hours on each of the seven fuzz targets](https://github.com/pqc-agility/pqc-agility-rust/actions/runs/52547108388) under AddressSanitizer, on the `0.1.0-beta.13` code before its last change (one key change check per row during rotation, which no fuzz target reaches): over a billion inputs in all (from 12 million through the C interface to 392 million policy packs), none failed | Run on 29 December 2026, before the release |
 
 ## Security of the supply chain
 

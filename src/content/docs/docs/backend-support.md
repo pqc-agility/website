@@ -28,6 +28,9 @@ A feature tested only against an emulator shows that our client speaks the API c
 | Typed store errors | Supported (SQLSTATE) | Supported (MySQL error numbers) | Supported (MySQL error numbers) |
 | Verified TLS to the database | Supported; required in the production profile | Supported; required in the production profile | Supported; required in the production profile |
 | Post-quantum hybrid TLS (`X25519MLKEM768`) | The library offers it first; the server must also offer it (OpenSSL 3.5 or later on the server) | Same | Same |
+| TLS client certificate (`<prefix>_CLIENT_CERT_FILE`, `_CLIENT_KEY_FILE`) | Supported, with or without a password (`cert` authentication needs none); tested locally with PostgreSQL 19.0 | Supported, with the password (`REQUIRE X509`); tested locally with MySQL 8.4 | Same client as MySQL; not tested |
+| Key change check before every operation (`cache.key_change_check`) | Supported | Supported (MySQL 8.0 and later) | Same queries as MySQL; not tested |
+| Revocation list for the server's certificate | Not supported: use short-lived server certificates | Not supported: the driver offers none | Not supported |
 | Short-lived users from Vault or OpenBao (`vault_dynamic`) | Supported (OpenBao database secrets engine) | Supported (OpenBao MySQL plugin) | Not tested |
 | Cloud IAM token sign-in (`iam_token`) | Not supported yet; refused as "not available" | Not supported yet | Not supported yet |
 | Other versions | Not tested. The schema needs 15 or later (`UNIQUE NULLS NOT DISTINCT`) | Not tested | Not tested |
@@ -50,6 +53,7 @@ A feature tested only against an emulator shows that our client speaks the API c
 | Kubernetes service-account sign-in | Supported (tested with kind and OpenBao) | Not tested | Not applicable | Not applicable |
 | Post-quantum hybrid TLS (`X25519MLKEM768`) | Offered first | Offered first | Offered first | Not applicable |
 | TLS 1.3 only, in production | Supported | Supported | Supported; AWS endpoints negotiate TLS 1.3 with `X25519MLKEM768` (checked 24 December 2026) | Not applicable |
+| Revocation list for the server's certificate | Not supported: the HTTP client offers none; use short-lived server certificates | Same | Not applicable (AWS endpoints) | Not applicable |
 
 ## 3. Key wrapping (`key_wrapping`)
 

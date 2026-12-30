@@ -164,3 +164,7 @@ Failures throw `PqcaError` with a `reason` code and never include secrets. Close
 Import `@pqc-agility/pqc-agility` before any other package that uses Koffi: the package gives each native call an 8 MiB stack, a setting Koffi accepts only before its first call.
 
 For settings, see [Configuration](../configuration/).
+
+## Decrypted values in memory
+
+The Rust core wipes its own copies of keys and plaintext when it frees them. In Node.js, a value you open arrives as a `Buffer`, decoded from a string. You can zero the `Buffer` with `buf.fill(0)` once you are done, but the string stays in memory until the garbage collector reuses it, and cannot be wiped. So keep plaintext only as long as you need it, never log it, and let the operating system protect the rest: no swap or encrypted swap, and no core dumps in production.

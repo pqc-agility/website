@@ -25,6 +25,7 @@ The production example shows the whole specification. Parts of it, such as `"io"
 | `database` | Where keys and policies are recorded. `env_prefix` names the environment variables |
 | `secrets` | Where key material is stored, for example `vault_kv` for Vault or OpenBao |
 | `key_wrapping` | Where the keys that protect per-person keys are held |
+| `cache` | `key_change_check`: `"every_operation"` (default) or `"off"`. `key_ttl_seconds`: how long unwrapped keys may stay in memory (default 300; 0 turns the cache off). `key_ttl_seconds_by_label`: the same, per key label. See [Keys in running services](#keys-in-running-services) |
 | `subject_values` | `accept_v1`: whether per-person values written before the key commitment still open (default `true`; see [Erasure](../guides/erasure/#each-value-is-tied-to-its-key)) |
 | `audit_checkpoints` | The key that signs audit checkpoints, and the public keys the checker trusts (see [below](#signed-audit-checkpoints)) |
 
@@ -129,9 +130,10 @@ With `"env_prefix": "PQCA_DB"`, the PostgreSQL connection reads:
 | `PQCA_DB_USER`, `PQCA_DB_PASSWORD` | Not needed with short-lived users from Vault or OpenBao |
 | `PQCA_DB_PASSWORD_FILE` | A file holding the password; preferred over `PQCA_DB_PASSWORD` |
 | `PQCA_DB_ACTOR_ID` | Required. A UUID for this service, written into the rows it creates, so the audit trail shows which service made a change |
-| `PQCA_DB_APP_SCHEMA` | Your application's schema: needed for rotation (the table to rewrite) and for messages (replay tables) |
+| `PQCA_DB_APP_SCHEMA` | Your application's schema: needed for rotation (the table to rewrite) and for messages (replay tables); set but empty is refused |
 | `PQCA_DB_KEYS_SCHEMA`, `PQCA_DB_SUBJECT_SCHEMA` | Only if you renamed the reference schemas (default `security_keys`, `security_subject_keys`); set but empty is refused |
 | `PQCA_DB_CA_FILE` | The certificate authority to trust |
+| `PQCA_DB_CLIENT_CERT_FILE`, `PQCA_DB_CLIENT_KEY_FILE` | A TLS client certificate (PEM chain and its private key), for a server that requires one. Set both or neither. With PostgreSQL's `cert` authentication, no password is needed |
 | `PQCA_DB_REQUIRE_TLS` | On by default. Production refuses `false` |
 | `PQCA_DB_TLS_MIN_VERSION` | `1.3` or `1.2`. Production uses TLS 1.3 unless this is set to `1.2` |
 | `PQCA_DB_POOL_MAX` | Most connections one open `Engine` may use. Default 10 |
@@ -194,7 +196,7 @@ Keep the result below the limit of the database (`max_connections`), with room f
 ### When the database is on another server
 
 * **Keep the `Engine` open.** Connecting takes several round trips, and TLS adds more. Open one `Engine` when the process starts, not one per request. PHP-FPM cannot do that: there, every request connects again.
-* **Let the cache work.** Keys stay in memory for `cache.key_ttl_seconds`, 300 by default. A longer time means fewer trips to the database, but another process can also keep using a revoked key for that long.
+* **Let the cache work.** Keys stay in memory for `cache.key_ttl_seconds`, 300 by default. A longer time means fewer trips to the secrets store; a revoked key still stops at the next operation, because each operation [checks for key changes](#keys-in-running-services).
 * **Count the round trips.** The policy and the current key version are read each time. With the keys in memory, we measured these round trips to PostgreSQL:
 
   | Operation | Round trips |
@@ -202,7 +204,7 @@ Keep the result below the limit of the database (`max_connections`), with room f
   | Protect a field, or search | 2 |
   | Open a field | 1 |
 
-  With 5 ms of network delay, 2 round trips add about 10 ms. Keep the database in the same region as the application.
+  The key change check adds one more small query to each operation. With 5 ms of network delay, 2 round trips add about 10 ms. Keep the database in the same region as the application.
 * **Choose the timeout for the network.** `PQCA_DB_TIMEOUT_MS` limits connecting, waiting for a free connection, and waiting for each answer. One call can make several queries, so it can take longer than the timeout.
 * **Expect errors, and retry.** When the pool is full or the database does not answer in time, the call fails with a reason code and never returns unprotected data. See [When something fails](#when-something-fails).
 
@@ -256,6 +258,41 @@ Three other reasons are about the call or the setup, not an outage. Repeating th
 **Retry once, then report.** Recovery needs no restart of your application: in our tests, calls worked again within 1 to 3 seconds after the database or OpenBao was back. When a server restart or a network cut breaks every pooled connection at once, the calls already running fail, and the pool checks the other connections before it hands them out, so a repeat gets a working one.
 
 **After a failover to a new address,** the library connects to the new address as soon as the name it connects to points there. If a proxy, pooler or load balancer sits in between, recovery takes as long as it takes to follow: keep the DNS time to live of the database's name short, and check how your proxy resolves it. In our tests the test proxy itself held up new connections for up to 2 minutes after a restart.
+
+## Keys in running services
+
+Each service keeps the keys it uses in memory. Two settings decide how those copies stay correct and how long they live.
+
+**Every operation checks for key changes** (`cache.key_change_check`, on by default). Before each operation, the engine reads two markers from the database in one small query: the head of the audit log, which every key, partner and policy change moves in the same transaction, and an erasure counter, which every erasure moves. If either moved, the engine reads what changed and drops those keys first. So a key revoked, a new key version, a partner suspended or a person erased is seen by every service from its next operation, with no delay, no background thread and nothing else to run. On our test machine the query took 1 to 1.5 ms over container networking; less on a nearby database.
+
+* Make every change through the library's provisioning and erasure services, emergency revocations included. A row changed by hand in SQL, or by the development helpers, is neither audited nor seen by the check.
+* If the database cannot be reached, cached keys keep serving and the failure is counted (operation `key_change_check`, below). An operation that is already running when a change is saved finishes with the key it holds.
+* The check needs the table `data_subject_erasure_head`. A database created before 0.1.0-beta.13 gets it from the schema upgrade `upgrades/2026-12-erasure-head.sql`, needed with the check on or off, because erasures move its counter; without it, the engine refuses to open and names the script. Update the services that run erasures first. To turn the check off, set `"cache": {"key_change_check": "off"}`. Then a change waits for the time limit below, or for `invalidate_keys` (Python), `invalidateKeys` (PHP, Node.js, Java) or `Engine::invalidate_keys` (Rust), which drops cached keys at once.
+
+**The time limit is a security setting.** With the check on, the time limit no longer decides when changes arrive. It decides how long an unwrapped key may stay in the memory of a process, where a memory dump, swap or a debugger could reach it. Set it by how sensitive the content is:
+
+```json
+"cache": {
+  "key_ttl_seconds": 300,
+  "key_ttl_seconds_by_label": {"card-data": 30, "health-records": 60}
+}
+```
+
+* Seconds (for example 30 to 60) for the most sensitive labels: payment data, credentials, health records.
+* Minutes (the default 300) for other personal data.
+* 0 keeps no copy at all: every operation loads the key from the secrets store, which costs a round trip to it each time.
+
+## Monitoring
+
+Every failure a call returns is counted by the engine. `security_counts()` (Python), `securityCounts()` (PHP, Node.js, Java) or `Engine::security_counts` (Rust) returns the counts since the engine opened:
+
+```json
+{"since_ms": 1798500000000, "failures": 3,
+ "by_reason": {"signature_invalid": 2, "store_unavailable": 1},
+ "by_operation": {"open_field": 2, "protect_field": 1}}
+```
+
+The counts only grow, and hold no keys, values or identifiers. Read them on your own schedule (for example, each time your metrics are scraped) and alert on a rise in `signature_invalid`, `mac_invalid`, `context_mismatch` or `replay_detected`: stored data or messages may have been changed, moved or replayed. A rise in the `store_` reasons is an outage (see above).
 
 ## Outbound connections
 

@@ -74,3 +74,7 @@ Plaintext goes in as `bytes` and comes back as `bytes`: `engine.protect_field("c
 To serve many calls at once, use several processes, such as Gunicorn or uWSGI workers, each with its own `Engine`. Python runs one thread at a time, so threads sharing one `Engine` stop gaining at about 4: in [our measurements](../performance/#python-and-php), they levelled off at 6,000 to 9,000 operations a second, while 16 processes reached 14,000 to 23,000 opens a second.
 
 For a database field from setup to search, see [Stay Protected](../../stay-protected/). To try it, start the [local environment](../local-environment/).
+
+## Decrypted values in memory
+
+The Rust core wipes its own copies of keys and plaintext when it frees them. In Python, a value you open arrives as `bytes`, decoded from a `str`: ordinary objects that stay in memory until the garbage collector reuses it, and that cannot be wiped. So keep plaintext only as long as you need it, never log it, and let the operating system protect the rest: no swap or encrypted swap, and no core dumps in production.

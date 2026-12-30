@@ -19,6 +19,8 @@ A cryptography bill of materials (CBOM) lists the cryptography an organization u
 | **Needs** | A scanner; no PQC Agility | PQC Agility in use, with keys and policies in its database |
 | **How** | [Make a cryptographic inventory](../../../protect-now/inventory/) | This page |
 
+**Why both: what scanners see in our own code.** We ran three of the free scanners from our [CBOM tool tests](https://github.com/pqc-agility/cbom-tool-tests) (cdxgen 13.9.0, qScan 0.12.0, Cryptarium 0.3.0) over PQC Agility's own sources on 29 December 2026. In the Python, PHP, Node.js and Java packages they found almost nothing, which is correct: the cryptography runs in the native library, so an application that uses the packages looks free of cryptography to a source scanner. In the Rust core, qScan found the classical families (RSA, ECDSA, EdDSA, ECDH, X25519) but named ML-KEM only as an unknown KEM and did not find ML-DSA; none of them can know which algorithms a deployment has configured. Scanners show what code can do; the live CBOM shows what your keys use.
+
 So this export is not a scanner. Without PQC Agility it has nothing to report, and with it, it says nothing about your other connections, certificates or libraries. Files and log fields protected with `Core`, with keys the application supplies, are not in it either, because they are not under policy yet.
 
 What it adds is a record that changes as your keys change: feed it to the same inventory tool as your scans, or compare exports over time during a migration. It is CycloneDX 1.6 and contains no keys or secret locations. By default it groups keys by purpose and leaves out tenant identifiers; it names tenants or servers only if you ask.
@@ -28,7 +30,7 @@ What it adds is a record that changes as your keys change: feed it to the same i
 * **Algorithms:** name, primitive, mode, functions, the classical security level and the NIST post-quantum category, and the object identifier (OID) from the algorithm's standard. Algorithms with no assigned identifier, such as AES-CTR, have none.
 * **Keys:** an identifier (label, version and purpose), type, state, creation and activation dates, and the size in bits for symmetric keys. The keys themselves and where they are stored are never in it.
 * **Protocols:** the TLS versions each server's connections to the database, Vault, OpenBao or AWS accept, with their cipher suites and key exchange groups. TLS 1.3 offers the post-quantum group X25519MLKEM768 first; TLS 1.2 is marked quantum-vulnerable.
-* **Modules and services:** the cryptographic libraries each service uses, recorded by each engine when it starts and once a day while it runs. A row the library did not write and cannot read is left out, and one `inventory_row_skipped` line on standard error counts such rows.
+* **Modules and services:** the cryptographic libraries each service uses, recorded by each engine when it starts and once a day while it runs. A row the library did not write and cannot read is left out, and one `inventory_row_skipped` line on standard error counts such rows. The count is also in the export, as the property `pqc-agility:inventory_rows_skipped`, and in the policy evaluation's result, as `inventory_rows_skipped`.
 
 Each package exports it with `Provisioning` (`export_cbom`, `exportCbom` in PHP, Node.js and Java). The programs below run in CI:
 
