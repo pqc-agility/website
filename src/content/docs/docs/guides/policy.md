@@ -22,7 +22,7 @@ Then the application protects and opens values as its own database user (`PQCA_D
 
 A profile is a published set of rules: which algorithms are allowed for new keys, which only for reading old values, and from which dates. The policy pack contains `NIST_FIPS`, `EU_BSI_HYBRID`, `UK_NCSC`, `SG_CSA_MAS`, `RBI`, `AU_ASD` and `CA_CCCS`. Each tenant is assigned one, from a date:
 
-```python
+```python fragment
 admin.assign_profile("NIST_FIPS", "2026-01-01", actor, org_id=tenant)
 ```
 
@@ -55,7 +55,7 @@ A label is lowercase letters, digits and `.` `_` `:` `-`, starting with a letter
 
 A key version is where algorithms are chosen. The provisioning service adds one for each label:
 
-```python
+```python fragment
 provisioning.add_key_version(
     "db.customer-contact", actor, org_id=tenant,
     ds_algorithm="ML-DSA-65",              # signature; or a MAC such as HMAC-SHA512
@@ -72,7 +72,7 @@ Neither: **Mode A**, one secret key for the purpose.
 
 ### 4. Field policies: which columns, with which label
 
-```python
+```python fragment
 provisioning.upsert_field_policy(
     actor,
     service_name="customer-service", table_name="customers", column_name="email",
@@ -94,7 +94,7 @@ provisioning.upsert_field_policy(
 
 ## The application: no algorithm anywhere
 
-```python
+```python fragment
 stored = engine.protect_field("customers", "email", [customer_id], b"alice@example.com", org_id=tenant)
 ```
 

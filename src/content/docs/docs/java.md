@@ -18,7 +18,7 @@ No compiler: the package calls the Rust core's C library through [JNA](https://g
 
 Two dependencies: the API, and the Rust core's C library for the platforms you run on. With Gradle:
 
-```kotlin
+```kotlin fragment
 dependencies {
   implementation("dev.pqcagility:pqc-agility:@VERSION@")
   runtimeOnly("dev.pqcagility:pqc-agility-native-linux-x64-gnu:@VERSION@")
@@ -96,7 +96,7 @@ Each is `AutoCloseable` and safe to share between threads. Failed calls throw `P
 
 `Engine`, `Provisioning` and `Erasure` take the [configuration](../configuration/) as a `Map`. To read it from a file, use any JSON library, or the package's own reader:
 
-```java
+```java fragment
 Map<String, Object> config = Json.readObject(Files.readString(Path.of("pqca.json"))); // dev.pqcagility.Json
 ```
 
@@ -104,7 +104,7 @@ Map<String, Object> config = Json.readObject(Files.readString(Path.of("pqca.json
 
 * **Spring Boot:** one `Engine` as a bean; Spring closes it on shutdown. Declare it in a `@Configuration` class, or as a `static` `@Bean` method if the same class injects it:
 
-  ```java
+  ```java fragment
   @Bean(destroyMethod = "close")
   static Engine engine() throws IOException {
     return new Engine(Json.readObject(Files.readString(Path.of("pqca.json"))));

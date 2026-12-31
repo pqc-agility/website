@@ -6,7 +6,7 @@
   "scripts": {
     "sync": "node scripts/sync-spec.mjs",
     "dev": "npm run sync && astro dev",
-    "build": "npm run sync && astro build && node scripts/check-links.mjs"
+    "build": "npm run sync && node scripts/check-code.mjs && astro build && node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.0",
