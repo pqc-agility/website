@@ -28,6 +28,7 @@ The production example shows the whole specification. Parts of it, such as `"io"
 | `cache` | `key_change_check`: `"every_operation"` (default) or `"off"`. `key_ttl_seconds`: how long unwrapped keys may stay in memory (default 300; 0 turns the cache off). `key_ttl_seconds_by_label`: the same, per key label. See [Keys in running services](#keys-in-running-services) |
 | `subject_values` | `accept_v1`: whether per-person values written before the key commitment still open (default `true`; see [Erasure](../guides/erasure/#each-value-is-tied-to-its-key)) |
 | `audit_checkpoints` | The key that signs audit checkpoints, and the public keys the checker trusts (see [below](#signed-audit-checkpoints)) |
+| `erasure` | `time_zone`: the IANA time zone in which erasure dates are reckoned, such as `"Asia/Kolkata"` or `"America/New_York"` (default UTC). It sets which date is "today" for the daily erasure job; times in the database stay in UTC. Abbreviations (`IST`, `EST`) and fixed offsets (`+05:30`) are refused, as they are ambiguous or ignore daylight saving (see [Erasure](../guides/erasure/#today-in-your-time-zone)) |
 
 Which backends support each setting: [Backend support](../backend-support/).
 

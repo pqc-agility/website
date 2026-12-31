@@ -14,7 +14,17 @@ Each customer's values are protected under their own key, wrapped by a key-encry
 
 Retention rules come first: here the marketing email can be erased at once, while the tax ID must be kept until 2031 for anti-money-laundering record keeping. The request erases what it can now and defers the rest; a scheduled job completes it later.
 
-**Pass today's date, from the clock.** `process_due` (`processDue`) erases every deferred label whose retention has ended on the day it is given, and a request erases what is erasable on its day. A later date would erase data before its retention period ends, and erasure is one-way, so a day more than one day after the clock's UTC date is refused (`invalid_request`). A test that moves time forward asks for it explicitly: `allow_future_day=True` (Python), `allowFutureDay` (PHP, Node.js, Java), or the `_allow_future_day` methods (Rust). The example does so to show the job completing in 2032.
+**Let the library take today's date.** The daily job calls `process_due_today` (`processDueToday`), and a request passes `erasure.today()`. The job erases every deferred label whose retention has ended on that day, and a request erases what is erasable on its day. A later date would erase data before its retention period ends, and erasure is one-way, so `process_due` (`processDue`) and a request refuse a day after today (`invalid_request`); a date is for catching up a missed day. A test that moves time forward asks for it explicitly: `allow_future_day=True` (Python), `allowFutureDay` (PHP, Node.js, Java), or the `_allow_future_day` methods (Rust). The example does so to show the job completing in 2032.
+
+### Today in your time zone
+
+A retention period ends on a date in a place: for a company in India, 1 January begins at 18:30 UTC on 31 December. Set the place once in the configuration, as an IANA time zone name, whose rules include daylight saving:
+
+```json
+"erasure": { "time_zone": "Asia/Kolkata" }
+```
+
+`today()` (`erasure.today()`) and the daily job then use the date there, and a later day is refused exactly. Without it, today is the UTC date, and the refusal allows one day ahead, so an application that passes its own local date is not refused. Abbreviations such as `IST` (India, Israel or Ireland) or `EST` (no daylight saving), fixed offsets such as `+05:30`, and misspelt names are refused when the service starts (`invalid_config`). Every time the library records stays in UTC; showing times in a user's own zone, and converting what a user enters to UTC before a query, is the application's work. One zone serves a deployment; a service whose tenants are in different countries passes each tenant's own date.
 
 Running services notice an erasure before their next operation: with the default `cache.key_change_check` (`every_operation`), a value of an erased person is refused with `key_not_found` at once, even where the key was cached. Only with the check `off` do services keep resolved keys for `cache.key_ttl_seconds` (300 by default), so a value read in those minutes still opens; then wait that long before you check an erasure by hand or tell the person it is done.
 
