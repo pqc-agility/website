@@ -66,6 +66,12 @@ Run it with `examples/run.sh erasure` in the [Java repository](https://github.co
 </TabItem>
 </Tabs>
 
+## Erasure is one-way
+
+A person who comes back is a new data subject: give them a new `data_subject_id`, as a returning customer gets a new account, so their earlier history stays apart from the new one. Legal holds and retention rules are the temporary states: they delay an erasure and never undo it.
+
+`reinstate` lifts the tombstone of an erased label, so the same `data_subject_id` takes new keys under it. Keep it for undoing a mistaken erasure, and first clear that person's values from before the erasure, as after every erasure. Those values never open again: before reinstatement they fail with `key_not_found`; after it they are checked against the new key and fail with `signature_invalid`, the reason that otherwise means a changed value.
+
 ## Legal holds
 
 A legal hold keeps a person's keys whatever the retention rules say, for example during litigation or an investigation. While any hold is open, an erasure request erases nothing and is recorded as deferred; the scheduled job erases it once every hold is released and the retention rules allow it.
