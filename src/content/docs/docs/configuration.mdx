@@ -55,6 +55,29 @@ The library brings no migrations of its own: you load the reference schema once,
 
 **TLS first.** The library connects to the database only over TLS, and checks the server's certificate against `<prefix>_CA_FILE` (or the system's store). Give the server a certificate (in PostgreSQL, `ssl = on` with `ssl_cert_file` and `ssl_key_file`) before you start. A server without TLS fails the first call with `store_unavailable`. For a local server in the development profile only, `<prefix>_REQUIRE_TLS=false` turns the requirement off.
 
+For a local PostgreSQL in a container, a test certificate authority and server certificate take a few commands (development only; keep the keys out of source control):
+
+```bash
+mkdir -p tls && cd tls
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 \
+  -subj "/CN=local test CA" -keyout ca.key -out ca.crt
+openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+  -subj "/CN=localhost" -keyout server.key -out server.csr
+printf "subjectAltName=DNS:localhost,IP:127.0.0.1\n" > san.ext
+openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 30 \
+  -extfile san.ext -out server.crt
+cd ..
+# PostgreSQL refuses a key file others can read, so the container copies it in for its own user.
+docker run -d --name pqca-pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=change-me \
+  -v "$PWD/tls:/tls:ro" postgres:19 bash -c '
+    install -o postgres -m 600 /tls/server.key /tmp/server.key &&
+    install -o postgres -m 644 /tls/server.crt /tmp/server.crt &&
+    exec docker-entrypoint.sh postgres -c ssl=on \
+      -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key'
+```
+
+Then set `<prefix>_HOST=localhost` and `<prefix>_CA_FILE` to the full path of `tls/ca.crt`. The server answers over TLS 1.3, and the library checks its certificate against your test authority.
+
 1. **Get the files** from the [specification](https://github.com/pqc-agility/spec), at the commit `@VERSION@` was built with, and create the database:
 
    ```bash
@@ -116,9 +139,9 @@ GRANT SELECT, INSERT, DELETE ON security_keys_dev.dev_secret_store TO 'app_keys'
 
 Set `"database": { "kind": "mysql" }` (or `"mariadb"`) in the configuration; `<prefix>_APP_SCHEMA` names your application's database.
 
-Each part then connects with its own user, under its own environment prefix (for example `PQCA_DB`, `PQCA_PROV`, `PQCA_POL`), as in the [guides](../guides/).
+Each part then connects with its own user, under its own environment prefix (for example `PQCA_DB` for the application, `PQCA_PROV` for provisioning, `PQCA_POL` for policy, `PQCA_ERASE` for the erasure service), as in the [guides](../guides/). Every prefix reads the same variables, listed below.
 
-**Updating a database you already have.** A new version that changes the schema ships an upgrade script in `schema/<dialect>/upgrades/`. Run it as the schema owner before updating the library; each script is safe to run twice. For `0.1.0-beta.11`, run `2026-12-inventory-connections.sql`, then `2026-12-inventory-content-hash.sql`: the engine now records, when it starts, which cryptographic libraries and TLS versions it uses (one row per distinct observation, refreshed at most hourly). If it cannot, it still starts and writes an `inventory_not_recorded` line to standard error.
+**Updating a database you already have.** A new version that changes the schema ships an upgrade script in `schema/<dialect>/upgrades/`. Run it as the schema owner before updating the library; each script is safe to run twice. Running every file in `upgrades/` in name order brings any earlier database up to date. For `0.1.0-beta.14`, the erasure changes need `2026-12-erasure-chain.sql`, `2026-12-head-ids.sql`, `2026-12-hold-placed.sql` and `2026-12-legal-holds.sql`; update every service that writes erasure data together, and see the [Rust changelog](https://github.com/pqc-agility/pqc-agility-rust/blob/main/CHANGELOG.md) for what to check. For `0.1.0-beta.11`, run `2026-12-inventory-connections.sql`, then `2026-12-inventory-content-hash.sql`: the engine now records, when it starts, which cryptographic libraries and TLS versions it uses (one row per distinct observation, refreshed at most hourly). If it cannot, it still starts and writes an `inventory_not_recorded` line to standard error.
 
 ## Environment variables
 
