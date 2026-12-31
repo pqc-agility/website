@@ -1,8 +1,9 @@
 # Program blocks written into pages that no CI runs yet (page | first line of the block).
 # scripts/check-code.mjs fails on any other such block, and on an entry here that matches none.
 # The sign programs are in each package's examples/ from 0.1.0-beta.15 (run and checked in CI): at
-# that release the pages import them and these entries go. first-column.mjs follows as a tested
-# example with the Configuration page's database setup.
+# that release the pages import them and these entries go. Node's first-column.mjs (with its table,
+# first-column.sql) is in the package's examples/ from beta.15 too; the Configuration page's database
+# setup follows.
 src/content/docs/docs/java.md | import dev.pqcagility.Core;
 src/content/docs/docs/node.md | import { Core } from "@pqc-agility/pqc-agility";
 src/content/docs/docs/node.md | import { randomUUID } from "node:crypto";
