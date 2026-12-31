@@ -1,0 +1,33 @@
+name: db-setup
+
+# Runs the Configuration page's PostgreSQL setup steps as written (scripts/check-db-setup.sh),
+# only when the page, the pinned spec, or the check itself changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/content/docs/docs/configuration.md*
+      - spec
+      - scripts/check-db-setup.sh
+      - .github/workflows/db-setup.yml
+  pull_request:
+    paths:
+      - src/content/docs/docs/configuration.md*
+      - spec
+      - scripts/check-db-setup.sh
+      - .github/workflows/db-setup.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgresql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          submodules: true
+      - run: bash scripts/check-db-setup.sh
