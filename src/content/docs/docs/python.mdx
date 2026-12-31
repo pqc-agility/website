@@ -56,6 +56,8 @@ This signs and verifies with ML-DSA-65 and agrees on a secret with ML-KEM-768. I
 
 The [guides](../guides/) show a complete Python program for each workflow: fields and search, the public-key envelope, erasure, key rotation, messages between organizations, the live CBOM, files, and the algorithms on their own. CI runs every one of them against PostgreSQL. In the repository, run them with `examples/run.sh`.
 
+For a whole service, see the [customer-records sample](https://github.com/pqc-agility/pqc-agility-python/tree/main/samples/customer-records): FastAPI, per-person keys, search by blind index, erasure with retention and legal holds, and the daily job, with its tests and an OWASP ZAP scan. It needs Python 3.14 or later (for `uuid.uuid7()`).
+
 ## Which class to use
 
 | Class | Use it when |

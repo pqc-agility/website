@@ -14,6 +14,8 @@ Each customer's values are protected under their own key, wrapped by a key-encry
 
 Retention rules come first: here the marketing email can be erased at once, while the tax ID must be kept until 2031 for anti-money-laundering record keeping. The request erases what it can now and defers the rest; a scheduled job completes it later.
 
+**The scheduled job trusts the day you pass.** `process_due` (`processDue`) erases every deferred label whose retention has ended on that day. Pass today's date in UTC, from the clock: a later date erases data before its retention period ends, and erasure is one-way. The example passes later days only to show the job completing.
+
 Running services notice an erasure before their next operation: with the default `cache.key_change_check` (`every_operation`), a value of an erased person is refused with `key_not_found` at once, even where the key was cached. Only with the check `off` do services keep resolved keys for `cache.key_ttl_seconds` (300 by default), so a value read in those minutes still opens; then wait that long before you check an erasure by hand or tell the person it is done.
 
 **What erasure covers, and what your application still does.** Destroying a person's key makes unreadable only the fields whose policy has `data_subject_scope: true` (Mode C). Fields protected with a shared purpose key, such as an email under `db.customer-contact`, are not affected: they still open, and a searchable field is still found by its blind index. For a full erasure, the application also deletes those values, or the row, and their blind indexes. The answer's `erased` list (and the scheduled job's, for deferred labels) names the labels destroyed, so the application knows which per-person fields are now unreadable.
@@ -77,6 +79,7 @@ A person who comes back is a new data subject: give them a new `data_subject_id`
 A legal hold keeps a person's keys whatever the retention rules say, for example during litigation or an investigation. While any hold is open, an erasure request erases nothing and is recorded as deferred; the scheduled job erases it once every hold is released and the retention rules allow it.
 
 * **Placing a hold** (`setLegalHold`; Python and Rust `set_legal_hold`) applies to every key the person has, and to keys created while it is open. The reason is stored with it: write a case reference, never personal data. It returns the hold's identifier and the number of keys held.
+* **While a hold is open**, a deferred label's `until` is `null`: the hold decides, not a date. A retention rule on that label still applies once the last hold is released.
 * **Several holds** can be open for one person, each with its own identifier and reason. The keys stay held until every one is released.
 * **Releasing** one hold takes its identifier (`releaseLegalHold`; Python and Rust `release_legal_hold`). `releaseAllLegalHolds` (Python `release_all_legal_holds`; Rust `release_legal_hold` with no identifier) releases every open hold of the person, including holds placed before 0.1.0-beta.14, which have no identifier. Both return the holds and keys released.
 * **Values stay readable and writable** while held: a hold stops erasure, not use.
@@ -90,7 +93,18 @@ Erasure events (requests, deferrals, erasures, holds, reinstatements) form a has
 
 Keep that result outside the database, for example in your monitoring system, and pass it to `verifyEventChainWith` (`verify_event_chain_with`) the next time. That also fails if events up to that point were removed and the chain head set back to match. A missing or malformed saved report is refused with `invalid_request`; it never quietly turns into the weaker check.
 
-What it does not show yet: someone with write access to the database could append a well-formed event after your saved position. Signed checkpoints for the erasure chain, like the audit log's, are planned.
+What a saved report does not show: someone with write access to the database could append a well-formed event after your saved position. Signed checkpoints close most of that gap.
+
+## Signed checkpoints of the erasure chain
+
+A checkpoint records where the erasure chain stands (the number of events and the last hash), signed with ML-DSA-65 by a key the database cannot use, in the same format as the [audit log's checkpoints](../../configuration/#signed-audit-checkpoints). A chain shortened, rebuilt or changed up to a checkpoint no longer matches it.
+
+* **Configuration:** the same `audit_checkpoints` section as the audit log (a `signer` and `trusted_keys`), in the erasure operator's configuration. Include the signer's own public key in `trusted_keys`, or the checkpoints it writes cannot be verified with that configuration.
+* **Who writes them:** the erasure operator's database user. The runtime, provisioning and policy users are refused (`store_refused`).
+* **Write:** `write_erasure_checkpoint()` (`writeErasureCheckpoint`) signs the chain as it finds it and stores the checkpoint. Verify the chain first, so a checkpoint never certifies an unnoticed change, then keep a copy of what it returns outside the database (a write-once bucket, a ticket, a log service). The copy is plain JSON.
+* **Verify:** `verify_event_chain_with_checkpoints(checkpoints, include_stored=False, previous=None)` (`verifyEventChainWithCheckpoints`) checks the chain against the copies you pass; `include_stored` adds the stored rows, and `previous` a saved report as above. It returns the chain report and `checkpoints_checked`. **Check that number:** an empty list, or `include_stored` alone after the stored rows were deleted, checks nothing and returns 0, so a monitor should treat 0 (or fewer than it expects) as a failure. `erasure_checkpoints()` (`erasureCheckpoints`) lists the stored ones.
+* **How often:** after each batch of erasures and holds, and on a schedule, for example daily. Events after the latest checkpoint are covered only from the next one.
+* **Upgrades:** a database created before `0.1.0-beta.15` needs `upgrades/2027-01-erasure-checkpoints.sql`; a new one already has the table.
 
 ## After restoring a backup
 

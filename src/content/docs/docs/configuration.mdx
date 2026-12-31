@@ -43,7 +43,7 @@ Every key change is recorded in an audit log, and each entry includes the hash o
 ```
 
 * **Signer:** `aws_kms` (a key with key spec `ML_DSA_65`), `vault_transit` (OpenBao 2.7.0 or later, key type `mldsa-65`), or `key_file` (a file from `generate_checkpoint_key`; the private key is then in your process's memory, so prefer a key service in production). HashiCorp Vault offers ML-DSA only in Vault Enterprise, which this signer does not support. Details in [Backend support](../backend-support/#5-signed-audit-checkpoint-signers-audit_checkpointssigner).
-* **Who writes them:** the policy administration database user. The provisioning and runtime users cannot.
+* **Who writes them:** for the audit log, the policy administration database user; for the erasure event chain, the erasure operator's user ([Erasure guide](../guides/erasure/#signed-checkpoints-of-the-erasure-chain)). The other users are refused.
 * **How often:** after each batch of key changes, and on a schedule, for example daily.
 * **Keep a copy outside the database.** Someone with write access could delete the stored checkpoint rows, so the check is only as strong as the copies they cannot reach: a write-once storage bucket, a ticket, or a log service. Pass those copies to the check (`verify_audit_chain_with`).
 * **Trusted keys come from configuration, never from the database.** A checkpoint signed by a key that is not listed fails the check, so when you change the signing key, keep the old public key in `trusted_keys` for as long as its checkpoints are checked.
@@ -55,7 +55,7 @@ The library brings no migrations of its own: you load the reference schema once,
 
 **TLS first.** The library connects to the database only over TLS, and checks the server's certificate against `<prefix>_CA_FILE` (or the system's store). Give the server a certificate (in PostgreSQL, `ssl = on` with `ssl_cert_file` and `ssl_key_file`) before you start. A server without TLS fails the first call with `store_unavailable`. For a local server in the development profile only, `<prefix>_REQUIRE_TLS=false` turns the requirement off.
 
-For a local PostgreSQL in a container, a test certificate authority and server certificate take a few commands (development only; keep the keys out of source control):
+For a local PostgreSQL in a container, a test certificate authority and server certificate take a few commands (development only; keep the keys out of source control). In Git Bash on Windows, run `export MSYS_NO_PATHCONV=1` first, or it rewrites `-subj "/CN=..."` as a file path. If your application connects by another name, such as the database container's name on a shared network, add it to `subjectAltName` (for example `DNS:localhost,DNS:pqca-pg,IP:127.0.0.1`), or `verify-full` refuses the certificate.
 
 ```bash
 mkdir -p tls && cd tls
@@ -141,7 +141,7 @@ Set `"database": { "kind": "mysql" }` (or `"mariadb"`) in the configuration; `<p
 
 Each part then connects with its own user, under its own environment prefix (for example `PQCA_DB` for the application, `PQCA_PROV` for provisioning, `PQCA_POL` for policy, `PQCA_ERASE` for the erasure service), as in the [guides](../guides/). Every prefix reads the same variables, listed below.
 
-**Updating a database you already have.** A new version that changes the schema ships an upgrade script in `schema/<dialect>/upgrades/`. Run it as the schema owner before updating the library; each script is safe to run twice. Running every file in `upgrades/` in name order brings any earlier database up to date. For `0.1.0-beta.14`, the erasure changes need `2026-12-erasure-chain.sql`, `2026-12-head-ids.sql`, `2026-12-hold-placed.sql` and `2026-12-legal-holds.sql`; update every service that writes erasure data together, and see the [Rust changelog](https://github.com/pqc-agility/pqc-agility-rust/blob/main/CHANGELOG.md) for what to check. For `0.1.0-beta.11`, run `2026-12-inventory-connections.sql`, then `2026-12-inventory-content-hash.sql`: the engine now records, when it starts, which cryptographic libraries and TLS versions it uses (one row per distinct observation, refreshed at most hourly). If it cannot, it still starts and writes an `inventory_not_recorded` line to standard error.
+**Updating a database you already have.** A new version that changes the schema ships an upgrade script in `schema/<dialect>/upgrades/`. Run it as the schema owner before updating the library; each script is safe to run twice. Running every file in `upgrades/` in name order brings any earlier database up to date. For `0.1.0-beta.15`, signed checkpoints of the erasure chain need `2027-01-erasure-checkpoints.sql`. For `0.1.0-beta.14`, the erasure changes need `2026-12-erasure-chain.sql`, `2026-12-head-ids.sql`, `2026-12-hold-placed.sql` and `2026-12-legal-holds.sql`; update every service that writes erasure data together, and see the [Rust changelog](https://github.com/pqc-agility/pqc-agility-rust/blob/main/CHANGELOG.md) for what to check. For `0.1.0-beta.11`, run `2026-12-inventory-connections.sql`, then `2026-12-inventory-content-hash.sql`: the engine now records, when it starts, which cryptographic libraries and TLS versions it uses (one row per distinct observation, refreshed at most hourly). If it cannot, it still starts and writes an `inventory_not_recorded` line to standard error.
 
 ## Environment variables
 
@@ -149,7 +149,7 @@ With `"env_prefix": "PQCA_DB"`, the PostgreSQL connection reads:
 
 | Variable | Meaning |
 | :--- | :--- |
-| `PQCA_DB_HOST`, `PQCA_DB_PORT`, `PQCA_DB_DATABASE` | Where to connect |
+| `PQCA_DB_HOST`, `PQCA_DB_PORT`, `PQCA_DB_DATABASE` | Where to connect. PostgreSQL defaults to port 5432 and database `pqca`; MySQL and MariaDB to port 3306 |
 | `PQCA_DB_USER`, `PQCA_DB_PASSWORD` | Not needed with short-lived users from Vault or OpenBao |
 | `PQCA_DB_PASSWORD_FILE` | A file holding the password; preferred over `PQCA_DB_PASSWORD` |
 | `PQCA_DB_ACTOR_ID` | Required. A UUID for this service, written into the rows it creates, so the audit trail shows which service made a change |
