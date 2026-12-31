@@ -1,11 +1,15 @@
 ---
 import Default from "@astrojs/starlight/components/Footer.astro";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+// The end year comes from the build, so the first deploy of each new year moves it on.
+const year = new Date().getUTCFullYear();
+const years = year > 2026 ? `2026–${year}` : "2026";
 ---
 <Default><slot /></Default>
 <div class="site-footer">
   <p>PQC Agility is open source under Apache-2.0. The library is a beta: good for evaluation and prototypes, not for production data yet.</p>
   <p><a href={base + "contact/"}>Contact</a> · <a href={base + "why-pqc/deadlines/"}>Deadlines</a> · <a href="https://github.com/pqc-agility">GitHub</a></p>
+  <p>© {years} Raghuveer Dendukuri.</p>
 </div>
 <style>
   .site-footer { margin-top: 2.500rem; padding-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
