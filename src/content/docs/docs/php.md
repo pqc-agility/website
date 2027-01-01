@@ -24,7 +24,7 @@ On the Alpine images: `apk add libffi-dev postgresql-dev` before the same `docke
 ## Install
 
 ```bash
-composer require pqc-agility/pqc-agility:^0.1@beta
+composer require pqc-agility/pqc-agility:^0.2@beta
 vendor/bin/pqca-install
 ```
 
